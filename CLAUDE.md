@@ -45,6 +45,7 @@ claude-code-plugin-gvt-dev/
 │   ├── docs/
 │   │   ├── development-principles.md # Shared reference imported by skills/agents
 │   │   ├── writing-style.md          # gvt-dev writing style; skills and agents that write text copy its short form
+│   │   ├── release-steps.md          # Release steps shared by release-plugin and release-npm-package, cited by number
 │   │   └── decision-record.template.md # MADR-lite ADR template; tech-writer scaffolds it into a consuming repo
 │   └── skeleton/                     # Pristine placeholder files greenfield --fix writes (source of truth for the scaffold)
 ├── .gvt-agent.json                # This repo's own contract config (dogfood — makes genvid skills work here)
@@ -55,7 +56,7 @@ claude-code-plugin-gvt-dev/
 │   ├── process/issue-triage.md       # Dogfood consuming-repo triage conventions (resolved via paths)
 │   └── maintainer/plugin-authoring.md  # Maintainer authoring notes (internal, not shipped)
 ├── examples/                         # Worked, filled-in example consuming-repo files (Bunny game) for reference
-├── test/                             # Repo-level tests (shared-block drift test, no-docs-tree guard, docs/ expectation allowlist, docs/ path prose drift test)
+├── test/                             # Repo-level tests (shared-block drift test, no-docs-tree guard, docs/ expectation allowlist, docs/ path prose drift test, release-steps citation test)
 ├── audit-conventions-evals/          # Skill eval harness (developer tooling)
 ├── create-adr-evals/                 # Skill eval harness for create-adr (developer tooling)
 └── validator-evals/                  # Eval harness for the validator agent's chain reporting (developer tooling)
