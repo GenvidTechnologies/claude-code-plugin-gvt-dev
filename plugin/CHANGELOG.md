@@ -14,6 +14,8 @@ and follows [semantic versioning](https://semver.org/).
   - `release-plugin`'s reconcile path and rollback moved to `skills/release-plugin/recovery.md`. Phase 1 and Phase 5 send the reader there.
   - The "Why these choices" sections of `release-plugin`, `release-npm-package` and `publish-npm-package` are removed. Each bullet restated an inline rule; where a bullet gave a reason that the inline rule did not, the reason moved into the rule. The "When this applies" bullets that restated a skill's description are removed too.
   Behavioral skill/agent change → version bump at release.
+- **`release-plugin` and `release-npm-package` release from the git worktree when the project's `CLAUDE.md` releases through the worktree's integration branch (#1151).** Up to 6.3.0, `release-plugin` sent every worktree session to a fresh clone, which contradicted a project whose release commit reaches the default branch through the final pull request of the worktree's branch. Shared step 2 of `docs/release-steps.md` now names that case (case A) by three conditions the project's `CLAUDE.md` must state, and says that the project's process takes precedence. In case A the skills do not check out the default branch, and they tag the squash commit of the final pull request, not `HEAD`. Any other worktree session still releases from a fresh clone.
+  Behavioral skill/agent change → version bump at release.
 
 ## [6.3.0] - 2026-11-25
 

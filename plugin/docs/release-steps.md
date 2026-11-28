@@ -16,9 +16,30 @@ In this file:
 git fetch origin --tags --prune
 ```
 
-## 2. Get onto the default branch, or into a fresh clone
+## 2. Get onto the default branch, or release from the worktree or a fresh clone
 
-**You were probably invoked from the just-merged feature branch.** Releasing right after a pull request merges is the common case, so the working checkout is often the feature branch. A squash merge may already have deleted that branch on the remote (`git status` shows `[gone]`). Get onto an up-to-date default branch before you classify:
+**In a git worktree, choose the case first.** A session isolated in a worktree cannot check out the default branch there when another worktree, usually the main checkout, already has it checked out. Do not switch or reset the worktree to get around this. Read the project's `CLAUDE.md`, and take the case that applies.
+
+**Case A: the project releases through pull requests from the worktree's branch. Release from the worktree.** Case A applies only when the project's `CLAUDE.md` says all three of these things:
+
+- The worktree's branch is an integration branch.
+- The release changes reach the integration branch from a side branch, through a pull request.
+- The final pull request of the integration branch merges the release commit into the default branch.
+
+The project's process takes precedence over this skill. In case A:
+
+1. Skip the checkout below. Classify the release state from `origin/<default>` after the fetch. The state `local-stale-ff` (step 4) does not apply, because the worktree's branch is not the default branch.
+2. Make the release commit of Phase 3 on the branch that the project's process names, usually a side branch cut from the integration branch. Run any extra validation that the process names for that commit.
+3. Push that branch, open its pull request, and wait for its merge, as the process says.
+4. Phase 5 step 1 is the merge of the final pull request into the default branch. Follow the process for who merges it.
+5. After that merge, fetch again (`git fetch origin --tags`), so that the squash commit is local.
+6. Read the squash commit of the final pull request: `gh pr view <final-pr> --json mergeCommit --jq .mergeCommit.oid`. For a pull request that has not merged, the command prints an empty line and exits 0. Do not tag until it prints a SHA.
+7. Run the CI gate (step 7) on that SHA with the check-runs command. The pull-request bullet of step 7 does not apply in case A.
+8. Tag that SHA, not `HEAD`: `git tag -a vX.Y.Z <sha> -m "Release vX.Y.Z"`, or `git tag vX.Y.Z <sha>` for a lightweight tag. In the worktree, `HEAD` is the tip of the integration branch.
+
+**Case B: any other worktree. Release from a fresh clone.** Clone the repository over HTTPS into the session's scratch directory (`git clone https://github.com/<org>/<repo>.git <scratch>/<name>`), and run every phase of the skill in that clone. Its default branch is current, and nothing else uses it. Leave the worktree as it is; its branch is the merged feature branch.
+
+**Outside case A, get onto an up-to-date default branch before you classify.** You were probably invoked from the just-merged feature branch. Releasing right after a pull request merges is the common case, so the working checkout is often the feature branch. A squash merge may already have deleted that branch on the remote (`git status` shows `[gone]`). In case B, run this in the fresh clone:
 
 ```bash
 git checkout <default>
@@ -26,8 +47,6 @@ git merge --ff-only origin/<default>
 ```
 
 Otherwise the skill prepares the release commit on the wrong ref.
-
-**In a git worktree, release from a fresh clone instead.** A session isolated in a worktree cannot check out the default branch there when another worktree, usually the main checkout, already has it checked out. Do not switch or reset the worktree to get around this. Clone the repository over HTTPS into the session's scratch directory (`git clone https://github.com/<org>/<repo>.git <scratch>/<name>`), and run every phase of the skill in that clone. Its default branch is current, and nothing else uses it. Leave the worktree as it is; its branch is the merged feature branch.
 
 ## 3. Read the shared facts
 
