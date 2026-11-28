@@ -54,6 +54,14 @@ failure never points the catalog at a tag that doesn't exist yet.
 > cutting the dependent one. The *installed* skill runs the release, not the
 > working tree — so the enabling change must already be installed.
 
+The steps this skill shares with `release-npm-package` are in
+`${CLAUDE_PLUGIN_ROOT}/docs/release-steps.md`, numbered; the phases below cite
+them as "shared step N". The two recovery paths, the reconcile path and the
+rollback, are in [`recovery.md`](recovery.md).
+
+Work that ships no version, such as adding a skill, fixing a hook or editing
+docs, is not a release. Do the work, and release later when asked.
+
 ## Resolve the plugin root first
 
 Most plugins live flat at the repo root — for them `<plugin_root>` is `.` and
@@ -71,22 +79,6 @@ changelog at `plugin/CHANGELOG.md`, and the marketplace entry uses the
 **`git-subdir`** source shape (`path` = `<plugin_root>`) instead of the
 whole-repo `url` shape (see Phase 5).
 
-## When this applies / when it doesn't
-
-Use it when a plugin in this marketplace needs a new version shipped, or when an
-earlier hand-done release left the tag, `plugin.json` version, and marketplace
-`ref` out of sync and needs reconciling. Signals: "release", "cut a version",
-"bump and ship the plugin", "tag and push", "update the marketplace ref".
-
-It is **not** for:
-
-- **Consumer-side updates** — pulling a newer plugin into a project. Use
-  `sync-config`.
-- **npm / TypeScript packages** — publishing to npmjs.com via OIDC. Use
-  `publish-npm-package`.
-- **Non-release work** — adding a skill, fixing a hook, editing docs *without*
-  shipping a version. Do the work; release later when asked.
-
 ## The invariants this skill protects
 
 A correct release keeps these four facts equal and consistent — call it the
@@ -97,7 +89,9 @@ A correct release keeps these four facts equal and consistent — call it the
 2. The tag string minus its leading `v` **equals**
    `<plugin_root>/.claude-plugin/plugin.json` `version` at the tagged commit.
 3. The marketplace pins the plugin by **`source.ref` = that exact tag** (never a
-   SHA, never a branch).
+   SHA, never a branch). A readable tag that equals `plugin.json` `version` is
+   the contract that the marketplace and consumers share; a SHA pin hides which
+   version is live.
 4. `<plugin_root>/CHANGELOG.md` has a dated `## [X.Y.Z]` section for the released
    version.
 
@@ -140,85 +134,37 @@ are both required; `ref` pins the version). The triangle's fact #3 reads the sam
 
 ## Phase 1 — Assess state (fetch first, then classify)
 
-**Never reason about release state from a local checkout you haven't synced.**
-The single most common false alarm is a local branch that is simply behind
-`origin` — it looks like a "broken release" but is just stale.
-
-```bash
-git fetch origin --tags --prune
-```
-
-**You were probably invoked from the just-merged feature branch.** Releasing
-right after a PR merges is the common case, so the working checkout is often the
-feature branch — which a squash-merge may have already deleted on the remote
-(`git status` shows `[gone]`). Get onto an up-to-date default branch *before*
-classifying: `git checkout <default-branch> && git merge --ff-only origin/<default-branch>`.
-Otherwise Phase 3's "work on the default branch" lands you mid-flow on the wrong
-ref.
-
-**In a git worktree, release from a fresh clone instead.** A session isolated in a
-worktree cannot check out the default branch there when another worktree, usually
-the main checkout, already has it checked out. Do not switch or reset the worktree
-to get around this. Clone the plugin repo over HTTPS into the session's scratch
-directory (`git clone https://github.com/<org>/<repo>.git <scratch>/<name>`), and
-run Phases 1 to 5 in that clone. Its default branch is current, and nothing else
-uses it. Leave the worktree as it is; its branch is the merged feature branch.
-
-Then gather the facts (read the remote/authoritative side, not just local):
-
-- Default branch tip: `git rev-parse origin/<default-branch>`; local tip:
-  `git rev-parse HEAD`; and `git status -sb`.
-- `plugin.json` version at the remote default branch:
-  `git show origin/<default-branch>:<plugin_root>/.claude-plugin/plugin.json`
-  (when `<plugin_root>` is `.`, this is the bare
-  `git show origin/<default-branch>:.claude-plugin/plugin.json`).
-- Highest existing tag: `git tag -l 'v*' --sort=-v:refname | head -1`, and
-  whether its commit is on the default branch:
-  `git merge-base --is-ancestor <tag> origin/<default-branch>`.
-- The plugin's marketplace `ref` (read it live, above).
-- Whether `<plugin_root>/CHANGELOG.md` has a `## [<version>]` section for that
-  version.
-
-> **Windows note.** Under git-bash (the Bash tool on Windows), the
-> `git show <ref>:<path>` forms above get mangled — the `:` becomes `;` and `/`
-> becomes `\` (the `<plugin_root>/` prefix is part of that colon-path), so
-> `git show origin/main:plugin/.claude-plugin/plugin.json` fails with an
-> "ambiguous argument" error. Prefix the command with `MSYS_NO_PATHCONV=1`, or
-> read the file after checking out the branch (PowerShell is unaffected).
-
-Classify into exactly one state and act accordingly:
+1. Fetch (shared step 1).
+2. Get onto the default branch, or into a fresh clone in a git worktree (shared
+   step 2).
+3. Read the shared facts (shared step 3), and these facts of the plugin:
+   - `plugin.json` version at the remote default branch:
+     `git show origin/<default>:<plugin_root>/.claude-plugin/plugin.json`
+     (when `<plugin_root>` is `.`, this is the bare
+     `git show origin/<default>:.claude-plugin/plugin.json`). On Windows,
+     read the Windows note of shared step 3 first.
+   - Highest existing tag: `git tag -l 'v*' --sort=-v:refname | head -1`.
+   - The plugin's marketplace `ref` (read it live, above).
+   - Whether `<plugin_root>/CHANGELOG.md` has a `## [<version>]` section for that
+     version.
+4. Classify into exactly one state and act on it. The states `local-stale-ff`
+   and `version-already-landed` are defined in shared step 4; this table adds
+   the plugin's test for `version-already-landed`.
 
 | State | How to recognize it | Action |
 |-------|---------------------|--------|
 | **clean** | Triangle consistent: latest tag ↔ remote `plugin.json` version ↔ marketplace `ref` all equal, tag commit on default branch, CHANGELOG has the section | Proceed to Phase 2 |
-| **local-stale-ff** | Working tree clean and local is *behind* `origin/<default-branch>` with no divergent commits (`git rev-list --count HEAD..origin/<default-branch>` > 0, `...origin/<default-branch>..HEAD` == 0) | This is **not** a broken release. Offer `git merge --ff-only origin/<default-branch>`, then **re-run Phase 1** |
+| **local-stale-ff** | Shared step 4 | Shared step 4 |
 | **first-release** | The plugin has **no entry** in `marketplace.json` (and usually no `vX.Y.Z` tag yet) | Skip prior-tag comparisons; Phase 2 builds the *first* entry |
-| **pre-release (version already bumped)** | `plugin.json` version is *ahead* of the newest tag, the marketplace `ref` matches that **newest tag**, and `CHANGELOG.md` has a non-empty `## [Unreleased]` | This is **not** a broken release — it is a repo whose cycle bump already landed. Carry that version into Phase 2 as the version being released; **do not re-bump, and never "align" it down to the tag** |
-| **genuine-inconsistency** | Any of: tag commit not on default branch (orphaned tag); marketplace `ref` ≠ remote `plugin.json` version **at the released tag**; tag string ≠ `plugin.json` version *while the pre-release shape above does not hold*; CHANGELOG missing the released version's section | Enter the reconcile path below |
-
-### Reconcile path (genuine-inconsistency only)
-
-Print the full triangle and **which specific facts disagree** before touching
-anything. Treat the **remote default branch's `plugin.json` version** as the
-source of truth for "what is released". Offer one fix at a time, each behind an
-explicit yes/no, and re-print state after each:
-
-| Disagreement | Offered reconcile |
-|--------------|-------------------|
-| Marketplace `ref` ≠ released tag | Set `ref` to the tag that *is* on the default branch with a CHANGELOG entry (the true last good release) |
-| Tag commit not on default branch (orphaned) | Report it; only with explicit confirmation, delete + recreate the tag on the correct commit. **Never silently move a tag** |
-| Tag ↔ `plugin.json` mismatch | Align the lagging side to the released version on the default branch. **First rule out the pre-release state above** — when `plugin.json` is ahead by a pending version, "aligning" it *down* to the tag destroys the cycle's bump. That is a release to cut, not a defect to fix |
-| Missing CHANGELOG section | Add the dated section for the already-tagged version from the commit range since the prior tag |
-
-If the only problem is a stale local checkout, you are in **local-stale-ff**,
-not here — do not "reconcile" a fast-forward.
+| **version-already-landed** | `plugin.json` version is *ahead* of the newest tag, the marketplace `ref` matches that **newest tag**, and `CHANGELOG.md` has a non-empty `## [Unreleased]` | Shared step 4 |
+| **genuine-inconsistency** | Any of: tag commit not on default branch (orphaned tag); marketplace `ref` ≠ remote `plugin.json` version **at the released tag**; tag string ≠ `plugin.json` version *while the `version-already-landed` shape above does not hold*; CHANGELOG missing the released version's section | Follow the reconcile path in [`recovery.md`](recovery.md) |
 
 ## Phase 2 — Determine the version and release type
 
 **Release type.** If the plugin has no entry in `marketplace.json`, this is a
 **first release**; otherwise it is a **version bump**.
 
-**Version.** **If Phase 1 classified the repo as `pre-release`, the version is
+**Version.** **If Phase 1 classified the repo as `version-already-landed`, the version is
 already decided — it is the value in `plugin.json`.** Confirm that value with the
 user and skip the inference below; a repo whose convention is to bump once per
 cycle (on the cycle's first change, not at release time) arrives here already
@@ -235,7 +181,7 @@ with the user (accept an explicit override):
   **major**.
 
 ```bash
-git log --oneline <last-tag>..origin/<default-branch>   # what's shipping
+git log --oneline <last-tag>..origin/<default>   # what's shipping
 ```
 
 **Enforce: the version must not already be taken.** Before accepting `X.Y.Z`,
@@ -247,7 +193,8 @@ git tag -l vX.Y.Z          # must be empty
 ```
 
 A version already consumed by a tag or a `ref` cannot be reused — pick the next
-free one. State the chosen first-publishable / next version explicitly.
+free one. Catching it here prevents a failed `git tag` in the middle of the
+release. State the chosen first-publishable / next version explicitly.
 
 ## Phase 3 — Prepare the plugin repo (one commit)
 
@@ -255,14 +202,12 @@ Make all in-repo edits, then a single release commit. Work on the default branch
 (or a short-lived branch if it is protected — see Phase 5).
 
 1. **Version.** Set `<plugin_root>/.claude-plugin/plugin.json` `version` to `X.Y.Z`.
-   **In the `pre-release` state this is already done** — verify it reads `X.Y.Z`
+   **In the `version-already-landed` state this is already done** — verify it reads `X.Y.Z`
    and make no edit. The release commit is then CHANGELOG-only, which is
    expected, not a sign something was missed.
-2. **CHANGELOG.** In `<plugin_root>/CHANGELOG.md`, move the `## [Unreleased]`
-   content into a new dated section `## [X.Y.Z] - <today>` (Keep a Changelog
-   format), leaving an empty `## [Unreleased]` above it. Use the session's
-   current date. If `<plugin_root>` has no `CHANGELOG.md`, create one (first
-   release) seeded from the history.
+2. **CHANGELOG.** Move the `## [Unreleased]` section of
+   `<plugin_root>/CHANGELOG.md` (shared step 5). If `<plugin_root>` has no
+   `CHANGELOG.md`, create one (first release) seeded from the history.
 3. **Validate** before committing (point validate at the plugin root):
 
    ```bash
@@ -270,39 +215,23 @@ Make all in-repo edits, then a single release commit. Work on the default branch
    ```
 
 4. **Commit** both files together with the subject `release: vX.Y.Z`. Show the
-   diff and confirm first. Then, **before pushing**, check that
-   `git log -1 --format=%s` prints exactly `release: vX.Y.Z`. A stale or reused
-   message file commits without any error, and once a mislabelled release commit
-   is on an unprotected default branch it can only be corrected additively, never
-   amended.
+   diff and confirm first.
+5. **Check the subject before pushing** (shared step 6): `git log -1 --format=%s`
+   must print exactly `release: vX.Y.Z`.
 
 ## Phase 4 — CI gate (graceful)
 
-A red default branch is a stop sign; absence of CI is not.
-
-- If `.github/workflows/` has no workflow files → report "no CI configured,
-  skipping CI gate" and continue.
-- If a PR was opened (protected-branch path) → `gh pr checks <pr>` must be
-  green/neutral before tagging.
-- Otherwise check the release commit directly:
-
-  ```bash
-  gh api repos/<org>/<repo>/commits/<sha>/check-runs \
-    --jq '.check_runs[] | {name, status, conclusion}'
-  ```
-
-  Require every concluded run to be `success` (or `neutral`/`skipped`). Treat
-  "no checks reported" as pass-with-warning, not failure. **Tag only after the
-  release commit's checks are green.**
+Run the CI gate of shared step 7 on the release commit.
 
 ## Phase 5 — Release runbook (ordered; tag before marketplace)
 
 Confirm before each irreversible push. The ordering is mandatory: the tag must
 exist and be pushed **before** the marketplace points at it, or every consumer's
-`/plugin install` breaks against a missing ref.
+`/plugin install` breaks against a missing ref. If a step fails after a push,
+follow "Rollback" in [`recovery.md`](recovery.md).
 
 1. **Land the release commit on the default branch.**
-   - *Unprotected branch (maintainer release):* `git push origin <default-branch>`.
+   - *Unprotected branch (maintainer release):* `git push origin <default>`.
    - *Protected branch:* push a branch, open a PR, merge it. (Try the direct
      push first; if it is rejected by protection, fall back to a PR.)
 2. **CI gate** — Phase 4, on the landed commit.
@@ -363,46 +292,6 @@ exist and be pushed **before** the marketplace points at it, or every consumer's
 
    and then restart / reload so the new contents load. Optionally verify with
    `claude plugin details <plugin>` (shows the new version + components).
-
-## Rollback
-
-The ordering makes the failure windows safe:
-
-- **Release commit pushed, tag not yet pushed.** Nothing references the new
-  version. Continue from tagging; if the wrong commit got the work, add a
-  corrective commit — never force-push the default branch.
-- **Tag pushed, marketplace push failed.** The tag exists but the catalog still
-  points at the previous good `ref` — **consumers are unaffected** (they resolve
-  the old version). Recovery is just re-pushing the marketplace edit. This is
-  exactly why tag precedes marketplace.
-- **Wrong version tagged and marketplace already updated.** Repoint the
-  marketplace `ref` back to the last good tag first (consumer-facing fix), then
-  delete + recreate the bad tag with confirmation.
-
-## Why these choices
-
-- **Fetch and classify before judging.** A local branch behind `origin` is the
-  most common false "broken release". Phase 1 fetches first and treats
-  fast-forward as a non-event, never a defect.
-- **Tag before marketplace `ref`.** The `ref` is what consumers resolve;
-  pointing it at a real, pushed tag is the commit point, and a marketplace push
-  that fails after tagging leaves consumers untouched.
-- **Single-value string replace on `marketplace.json`.** Re-serializing JSON
-  reorders keys and changes indentation, turning a one-line bump into an
-  unreviewable diff. Every steady-state release is one string; keep it one
-  string. The lone exception is the first subfolder publish (`url`→`git-subdir`),
-  which touches exactly `source`, `path`, and `ref` — still a hand-checked,
-  minimal diff, never a re-serialization.
-
-- **`plugin_root` defaults to `.`.** A plugin at the repo root resolves every
-  path to its historical form and keeps the whole-repo `url` source, so existing
-  plugins are unaffected; only a repo that opts into a subfolder (via
-  `paths.plugin_root`) gets the `git-subdir` shape.
-- **Plain annotated `vX.Y.Z`, ref-pinned (not SHA).** A readable tag that equals
-  `plugin.json` `version` is the contract the marketplace and consumers share; a
-  SHA pin hides which version is live and breaks the triangle.
-- **Refuse an already-taken version.** A tag or `ref` that already exists cannot
-  be reused; catching it in Phase 2 prevents a failed `git tag` mid-release.
 
 ## Writing style
 

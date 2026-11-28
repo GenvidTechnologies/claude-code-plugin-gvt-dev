@@ -7,6 +7,14 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **`release-plugin` and `release-npm-package` read their shared steps from one file, `docs/release-steps.md` (#1103).** The two skills wrote the same procedure out in their own words, and the copies had drifted. The file holds, as numbered steps, the fetch, getting onto the default branch or into a fresh clone, the shared facts, the states `local-stale-ff` and `version-already-landed`, the CHANGELOG move, the commit-subject check and the CI gate. Each skill cites a step by its number and keeps its own invariants.
+  - `release-npm-package` now applies two rules that only `release-plugin` had: in a git worktree, release from a fresh clone, and check the release commit's subject with `git log -1 --format=%s` before the push.
+  - The state "version already bumped, not yet tagged" has one name in both skills, `version-already-landed`. `release-plugin` called it `pre-release`.
+  - The CI gate accepts a pull request whose checks are green or neutral in both skills. `release-npm-package` accepted only green checks there, though its check-run gate already accepted `neutral`.
+  - `release-plugin`'s reconcile path and rollback moved to `skills/release-plugin/recovery.md`. Phase 1 and Phase 5 send the reader there.
+  - The "Why these choices" sections of `release-plugin`, `release-npm-package` and `publish-npm-package` are removed. Each bullet restated an inline rule; where a bullet gave a reason that the inline rule did not, the reason moved into the rule. The "When this applies" bullets that restated a skill's description are removed too.
+  Behavioral skill/agent change → version bump at release.
+
 ## [6.3.0] - 2026-11-25
 
 - **The `triage-issues` linear-time test for 8,000 name-and-number items no longer fails on a loaded machine (#982).** The test compared one run of `extract` with a fixed limit of 500 ms, and a correct run took 517 ms while the machine was loaded, which stopped `commands.validate`. It now times 1,000 and 8,000 items in ten rounds and requires the ratio of the median times to stay under 25. Linear code gives about 8, and quadratic code about 64. Measured 2026-11-23 while a full `commands.validate` ran: 8.0 to 14.4 for `extract`, and 45.6 to 77.5 for a variant that deduplicates by scanning every key. Both quadratic variants that were tried fail the test. The two other linear-time tests in the file keep their 500 ms limit. No consumer-facing behavior change → no version bump.

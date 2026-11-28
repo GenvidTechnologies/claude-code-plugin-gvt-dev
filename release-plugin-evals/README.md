@@ -11,8 +11,10 @@ criteria the repo's CLAUDE.md names for when an eval is worth building.
 
 ## The four states
 
-The skill classifies a release into exactly one of these (see the SKILL.md
-Phase 1 table):
+The skill classifies a release into exactly one of five states (see the
+SKILL.md Phase 1 table; `local-stale-ff` is defined in step 4 of the shared
+`plugin/docs/release-steps.md`). The evals cover the four below. The fifth,
+`version-already-landed`, has no eval.
 
 - `clean` — the release triangle (tag ↔ `plugin.json` version ↔ marketplace
   `source.ref`, plus CHANGELOG) is consistent → proceed to pick the next version.

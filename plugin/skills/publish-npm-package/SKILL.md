@@ -42,7 +42,8 @@ metadata:
 This skill converts a buildable TypeScript package into one that publishes to
 npmjs.com automatically on a version tag, using **OIDC trusted publishing** (no
 long-lived npm token) and the shared **`GenvidTechnologies/public-github-actions`**
-GitHub Actions workflows.
+GitHub Actions workflows. A short-lived OIDC credential is minted for each run,
+so there is no secret to leak, and provenance is automatic.
 
 It executes the migration directly, with verification gates, and then hands off
 the parts only a human with npm-account access can do (the one-time bootstrap
@@ -53,17 +54,12 @@ reads as a sequence (`metadata → lockfile → CI → docs → fix`). The same
 preparation-before-feature discipline applies: get the package *publishable*
 before wiring the automation that publishes it.
 
-## When this applies / when it doesn't
+## Scope
 
-Use it when a package needs to start publishing to npm, or when migrating an
-existing package's release pipeline to the public-github-actions recipe. Signals:
-"publish to npmjs.com", "pnpm → npm", "CircleCI → GitHub Actions", "trusted
-publishing", "@genvidtech scope", "provenance".
-
-It is **not** for: publishing to a private/internal registry, packages that have
-**nothing to validate or publish**, or first-time repo creation. A package with
-no compilation step — a Cordova plugin, a vanilla-JS library — *is* in scope; the
-recipe works once its four gate scripts are satisfied (see
+It is **not** for packages that have **nothing to validate or publish**, or for
+first-time repo creation. A package with no compilation step — a Cordova
+plugin, a vanilla-JS library — *is* in scope; the recipe works once its four
+gate scripts are satisfied (see
 [**No-build packages**](#no-build-packages) below). The repo must be a git repo
 whose gate scripts run; if not, fix that first.
 
@@ -127,7 +123,8 @@ authoritative. If the file layout has changed, list the tree first:
 `gh api repos/GenvidTechnologies/public-github-actions/git/trees/HEAD?recursive=1 --jq '.tree[].path'`.
 
 The templates are designed to be **drop-in with zero per-package edits**. Copy
-them verbatim. In particular, `publish.yml` **must keep that exact filename** —
+them verbatim, so that every package upgrades by copying them again. In
+particular, `publish.yml` **must keep that exact filename** —
 the npm trusted-publisher registration matches against it.
 
 > **Non-genvid package?** There's no public-github-actions to fetch. Reuse the same
@@ -295,13 +292,3 @@ under the old name are now orphaned (and may have been published with the broken
 source-pointing manifest); they can be `npm deprecate`d later, pointing at the
 new name.
 
-## Why these choices
-
-- **Trusted publishing over a stored token**: a short-lived OIDC credential
-  minted per-run means no secret to leak, and provenance is automatic.
-- **Drop-in shared workflows**: keeping `ci.yml`/`publish.yml` edit-free means
-  every package upgrades by re-copying, and the trusted-publisher match against
-  `publish.yml` stays stable.
-- **Verify the packed manifest, not just the dry-run**: the dry-run lists files
-  but the entry-point bug lives in the manifest npm rewrites — only `npm pack`
-  shows you the truth a consumer will see.

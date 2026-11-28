@@ -45,6 +45,7 @@ claude-code-plugin-gvt-dev/
 │   ├── docs/
 │   │   ├── development-principles.md # Shared reference imported by skills/agents
 │   │   ├── writing-style.md          # gvt-dev writing style; skills and agents that write text copy its short form
+│   │   ├── release-steps.md          # Release steps shared by release-plugin and release-npm-package, cited by number
 │   │   └── decision-record.template.md # MADR-lite ADR template; tech-writer scaffolds it into a consuming repo
 │   └── skeleton/                     # Pristine placeholder files greenfield --fix writes (source of truth for the scaffold)
 ├── .gvt-agent.json                # This repo's own contract config (dogfood — makes genvid skills work here)
