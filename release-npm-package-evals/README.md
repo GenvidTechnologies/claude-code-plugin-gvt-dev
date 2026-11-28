@@ -12,7 +12,9 @@ repo's CLAUDE.md names for when an eval is worth building.
 
 ## The five Phase 1 states (plus the OIDC gate)
 
-The skill classifies a release into exactly one of these (see the SKILL.md Phase 1 table):
+The skill classifies a release into exactly one of these (see the SKILL.md Phase 1 table;
+`local-stale-ff` and the meaning of `version-already-landed` are defined in step 4 of the
+shared `plugin/docs/release-steps.md`):
 
 - `needs-bump` — clean, up to date; remote `package.json` version == latest tag (and
   published on npm) → normal path: Phase 2 picks next version, Phase 3 bumps + commits,

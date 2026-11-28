@@ -52,20 +52,12 @@ manual `npm publish` step; the skill's job is to get the in-repo git work right
 (version bump, commit, tag), push the tag, and hand off watching the resulting
 workflow run. A branch push alone does nothing to npm.
 
-## When this applies / when it doesn't
+The steps this skill shares with `release-plugin` are in
+`${CLAUDE_PLUGIN_ROOT}/docs/release-steps.md`, numbered; the phases below cite
+them as "shared step N".
 
-Use it when a package is already wired for OIDC publishing and a new version
-needs shipping. Signals: "release the package", "cut a version", "ship 0.2.0",
-"push the release tag", "bump and tag".
-
-It is **not** for:
-
-- **First-time publish setup** — `publish.yml` absent, not in the v*.*.*-triggered
-  OIDC shape, or the package name was never published. Use `publish-npm-package`.
-- **Marketplace plugin releases** — use `release-plugin`.
-- **Private/internal registries** — Azure Artifacts, GitHub Packages, etc.
-- **Non-release work** — adding a feature or fixing a bug without shipping a
-  version. Do the work; release later when asked.
+Work that ships no version, such as adding a feature or fixing a bug, is not a
+release. Do the work, and release later when asked.
 
 ## Confirm the repo is on the OIDC recipe (hard gate)
 
@@ -136,10 +128,12 @@ A correct release keeps these facts consistent — the **npm release triangle**:
    occurrences in `package-lock.json` (`version` at root and
    `packages[""].version`). All three must carry the same value.
 3. The target version is **not already published** and `vX.Y.Z` is not an
-   existing tag. A half-failed prior publish → bump to next patch, never retry
-   the same version.
+   existing tag. npm versions are immutable, so a half-failed prior publish →
+   bump to next patch, never retry the same version.
 4. Top-level `main`/`types`/`exports` stay top-level (not moved into
-   `publishConfig`). Run `npm pack` and inspect the packed manifest only if the
+   `publishConfig`): npm 11.x does not apply `publishConfig` overrides of
+   those fields, so a package that relies on them ships its source entry
+   points. Run `npm pack` and inspect the packed manifest only if the
    commit range touched `package.json` `main`/`types`/`exports`/`files`/
    `publishConfig` or `tsconfig` — otherwise skip and say so.
 5. If the package has a `CHANGELOG.md`, it must have a dated `[X.Y.Z]` section
@@ -147,41 +141,27 @@ A correct release keeps these facts consistent — the **npm release triangle**:
 
 ## Phase 1 — Assess state (fetch first)
 
-**Never reason about release state from a local checkout you haven't synced.**
-Start every run with:
-
-```bash
-git fetch origin --tags --prune
-```
-
-**You were probably invoked from the just-merged feature branch.** Releasing
-right after a PR merges is the common case, so the working checkout is often the
-feature branch — which a squash-merge may have already deleted on the remote
-(`git status` shows `[gone]`). Get onto an up-to-date default branch *before*
-classifying: `git checkout <default> && git merge --ff-only origin/<default>`.
-Otherwise Phase 3 prepares the release on the wrong ref.
-
-Then gather these signals:
-
-- Remote default-branch tip: `git rev-parse origin/<default>`; local tip: `git
-  rev-parse HEAD`; working tree: `git status -sb`.
-- Remote `package.json` version: `git show origin/<default>:package.json | node
-  -e "process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);
-  process.stdin.on('end',()=>console.log(JSON.parse(d).version))"`.
-- Latest `v*` tag: `git for-each-ref --sort=-creatordate --count=1
-  --format='%(refname:short)' 'refs/tags/v*'`; whether it is on the default
-  branch: `git merge-base --is-ancestor <tag> origin/<default>`.
-- Published versions: `npm view <name> versions --json`; latest: `npm view
-  <name> version`.
-- Whether `CHANGELOG.md` has an `[Unreleased]` section.
-
-Classify into exactly one state and echo it to the user:
+1. Fetch (shared step 1).
+2. Get onto the default branch, or into a fresh clone in a git worktree (shared
+   step 2).
+3. Read the shared facts (shared step 3), and these facts of the package:
+   - Remote `package.json` version: `git show origin/<default>:package.json | node
+     -e "process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);
+     process.stdin.on('end',()=>console.log(JSON.parse(d).version))"`.
+   - Latest `v*` tag: `git for-each-ref --sort=-creatordate --count=1
+     --format='%(refname:short)' 'refs/tags/v*'`.
+   - Published versions: `npm view <name> versions --json`; latest: `npm view
+     <name> version`.
+   - Whether `CHANGELOG.md` has an `[Unreleased]` section.
+4. Classify into exactly one state and echo it to the user. The states
+   `local-stale-ff` and `version-already-landed` are defined in shared step 4;
+   this table adds the package's test for `version-already-landed`.
 
 | State | How to recognize it | Action |
 |---|---|---|
 | **needs-bump** | Clean, up to date; remote `package.json` version == latest tag (and published on npm) | Normal path: Phase 2 picks next version, Phase 3 bumps + commits, Phase 5 tags |
-| **version-already-landed** | Remote `package.json` version is ahead of the latest `v*` tag AND that version is not yet published on npm | SKIP Phase 3; confirm 3 manifest spots carry the bumped version; Phase 5 tags the existing commit |
-| **local-stale-ff** | Working tree clean; local is behind `origin/<default>` with no divergent commits (fast-forwardable) | Not a broken release. Offer `git merge --ff-only origin/<default>`; re-run Phase 1 |
+| **version-already-landed** | Remote `package.json` version is ahead of the latest `v*` tag AND that version is not yet published on npm | Shared step 4. SKIP Phase 3; confirm 3 manifest spots carry the bumped version; Phase 5 tags the existing commit |
+| **local-stale-ff** | Shared step 4 | Shared step 4 |
 | **first-release** | No prior `v*` tags AND (name unpublished OR current version unpublished) | Skip prior-tag diffs; default lightweight tag + note it. BUT if the name was **never** published at all → STOP, redirect to `publish-npm-package` |
 | **already-published** | Target version already in `npm view <name> versions --json` OR already has a matching `vX.Y.Z` tag | REFUSE. Tell user to pick the next free version. A half-failed prior publish → bump to next patch |
 
@@ -231,11 +211,12 @@ Steps:
    **Workspace guard:** if `workspaces` is present in `package.json` or
    `pnpm-workspace.yaml` exists, do NOT run `npm version` — fall back to
    manually editing the three spots in the root manifest and ask the user to
-   confirm member manifests. Do not auto-traverse workspace members.
+   confirm member manifests. Do not auto-traverse workspace members. In a
+   workspace repo, `npm version` bumps only the root manifest, which leaves a
+   wrong or misleading state.
 
 2. **CHANGELOG.** If the package has a `CHANGELOG.md` with an `[Unreleased]`
-   section, move its content into a new dated `## [X.Y.Z] - <today>` section
-   (Keep a Changelog format), leaving an empty `## [Unreleased]` above it.
+   section, move it (shared step 5). With no `CHANGELOG.md`, skip this step.
 
 3. **Validate.** If `commands.validate` is present in `.gvt-agent.json`, run
    it now.
@@ -245,32 +226,20 @@ Steps:
    `chore: Release X.Y.Z`. Stage `package.json`, `package-lock.json`, and
    `CHANGELOG.md` (if modified).
 
+5. **Check the subject before pushing** (shared step 6): `git log -1 --format=%s`
+   must print exactly the subject chosen in step 4.
+
 Present ONE "here's the plan, proceed?" gate covering all non-irreversible steps.
 The tag push gets its own separate hard confirm.
 
 ## Phase 4 — CI gate (graceful)
 
-- No `.github/workflows/` files → report "no CI configured, skipping" and
-  continue.
-- PR was opened (protected-branch path) → `gh pr checks <pr>` must be green
-  before tagging.
-- Otherwise check the release commit directly:
-
-  ```bash
-  gh api repos/<org>/<repo>/commits/<sha>/check-runs \
-    --jq '.check_runs[] | {name, status, conclusion}'
-  ```
-
-  Require every concluded run to be `success`, `neutral`, or `skipped`. Treat
-  "no checks reported" as pass-with-warning, not failure. **Tag only after the
-  release commit's checks are green.**
+Run the CI gate of shared step 7 on the release commit.
 
 A **0-second "workflow file issue" failure with no jobs started** — especially
 right after a repo move or rename — almost always means a stale `uses:`
 reference, not a code problem. Do not bump the version chasing it; run the
 canonical-path check from the hard gate above and fix the workflow ref first.
-
-A red default branch is a stop sign; absence of CI is not.
 
 ## Phase 5 — Tag-convention detection and release runbook (ordered)
 
@@ -288,7 +257,8 @@ git cat-file -t <tag>   # "tag" → annotated, "commit" → lightweight
 ```
 
 No prior `v*` tags → default to **lightweight** and note it. Echo the detected
-convention to the user.
+convention to the user. Some repos use annotated tags and some use lightweight
+ones, so detect the convention and do not impose one.
 
 ### Release runbook (perform in this order)
 
@@ -339,31 +309,6 @@ convention to the user.
 - **Post-publish failure** (workflow run failed after the tag push): bump to the
   next patch version and start from Phase 1. **Never retry the same version** —
   even a failed OIDC publish may have left a partial record.
-
-## Why these choices
-
-- **Fetch-first.** A local branch behind `origin` is the most common false
-  "broken release". Phase 1 fetches and classifies before judging anything.
-- **Tag == version caught before push (fail cheap).** A mismatch between the tag
-  and `package.json` version is the most common release error. Catching it before
-  the tag push costs nothing; catching it after costs a version number.
-- **Refuse-already-published.** npm versions are immutable. A half-failed prior
-  publish leaves the version in a bad state; the only safe path is to bump to the
-  next patch.
-- **Detect-don't-assume tag convention.** Some repos use annotated tags, some
-  use lightweight. The skill detects which convention is in use rather than
-  imposing one.
-- **`npm version --no-git-tag-version` only on confirmed single-package repos.**
-  Running `npm version` in a workspace repo bumps only the root manifest and
-  produces a wrong or misleading state. The workspace guard keeps the skill safe
-  in monorepo setups.
-- **Keep entry points top-level.** `publishConfig` overrides for `main`/`types`/
-  `exports` are not applied by npm 11.x; packaging verification catches this
-  before it reaches consumers.
-- **`uses:` redirect guard at the hard gate.** `gh api` follows repo-rename
-  redirects silently; Actions `uses:` does not. Checking that each `uses:`
-  path's `full_name` matches what's written catches a stale shared-CI reference
-  before it causes a 0-second run failure that looks like a code problem.
 
 ## Writing style
 
