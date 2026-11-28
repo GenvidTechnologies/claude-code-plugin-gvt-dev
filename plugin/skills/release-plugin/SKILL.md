@@ -135,8 +135,8 @@ are both required; `ref` pins the version). The triangle's fact #3 reads the sam
 ## Phase 1 — Assess state (fetch first, then classify)
 
 1. Fetch (shared step 1).
-2. Get onto the default branch, or into a fresh clone in a git worktree (shared
-   step 2).
+2. Get onto the default branch (shared step 2). In a git worktree, shared step 2
+   says whether to release from the worktree or from a fresh clone.
 3. Read the shared facts (shared step 3), and these facts of the plugin:
    - `plugin.json` version at the remote default branch:
      `git show origin/<default>:<plugin_root>/.claude-plugin/plugin.json`
@@ -199,7 +199,8 @@ release. State the chosen first-publishable / next version explicitly.
 ## Phase 3 — Prepare the plugin repo (one commit)
 
 Make all in-repo edits, then a single release commit. Work on the default branch
-(or a short-lived branch if it is protected — see Phase 5).
+(or a short-lived branch if it is protected — see Phase 5). In case A of shared
+step 2 (release from the worktree), work on the branch that the project's process names.
 
 1. **Version.** Set `<plugin_root>/.claude-plugin/plugin.json` `version` to `X.Y.Z`.
    **In the `version-already-landed` state this is already done** — verify it reads `X.Y.Z`
@@ -234,6 +235,8 @@ follow "Rollback" in [`recovery.md`](recovery.md).
    - *Unprotected branch (maintainer release):* `git push origin <default>`.
    - *Protected branch:* push a branch, open a PR, merge it. (Try the direct
      push first; if it is rejected by protection, fall back to a PR.)
+   - *Case A of shared step 2:* the merge of the project's final pull request
+     lands it, instead of the two bullets above.
 2. **CI gate** — Phase 4, on the landed commit.
 3. **Create the annotated tag** on the landed release commit and push it:
 
@@ -241,6 +244,11 @@ follow "Rollback" in [`recovery.md`](recovery.md).
    git tag -a vX.Y.Z -m "Release vX.Y.Z"
    git push origin vX.Y.Z
    ```
+
+   This tags `HEAD`, the landed commit on a checkout of the default branch. In
+   case A of shared step 2, tag the squash commit of the final pull
+   request instead: `git tag -a vX.Y.Z <sha> -m "Release vX.Y.Z"`, with the SHA
+   that shared step 2 reads (its items 5 to 8).
 
    Plain `vX.Y.Z`. Confirm `vX.Y.Z` (minus `v`) equals
    `<plugin_root>/.claude-plugin/plugin.json` `version`.

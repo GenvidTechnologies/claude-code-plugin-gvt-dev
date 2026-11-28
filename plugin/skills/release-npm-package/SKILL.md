@@ -142,8 +142,8 @@ A correct release keeps these facts consistent — the **npm release triangle**:
 ## Phase 1 — Assess state (fetch first)
 
 1. Fetch (shared step 1).
-2. Get onto the default branch, or into a fresh clone in a git worktree (shared
-   step 2).
+2. Get onto the default branch (shared step 2). In a git worktree, shared step 2
+   says whether to release from the worktree or from a fresh clone.
 3. Read the shared facts (shared step 3), and these facts of the package:
    - Remote `package.json` version: `git show origin/<default>:package.json | node
      -e "process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);
@@ -266,6 +266,8 @@ ones, so detect the convention and do not impose one.
    - Unprotected branch: `git push origin <default>`.
    - Protected branch: push a branch, delegate to the `create-pr` skill, and
      tag the squash-merge commit after the PR lands.
+   - Case A of shared step 2 (release from the worktree): the merge of the
+     project's final pull request lands it, instead of the two bullets above.
 
 2. **CI gate** (Phase 4, on the landed commit).
 
@@ -284,8 +286,14 @@ ones, so detect the convention and do not impose one.
    git push origin vX.Y.Z
    ```
 
-   Push the branch FIRST, then the tag. The tag push — not the branch push —
+   Push the branch FIRST (in case A of shared step 2, merge the final pull
+   request first), then the tag. The tag push — not the branch push —
    triggers `publish.yml`.
+
+   These commands tag `HEAD`, the landed commit on a checkout of the default
+   branch. In case A of shared step 2, put the squash commit of the
+   final pull request after the tag name (`git tag -a vX.Y.Z <sha> -m …` or
+   `git tag vX.Y.Z <sha>`), with the SHA that shared step 2 reads (its items 5 to 8).
 
 5. **Watch the publish run and verify.**
 
