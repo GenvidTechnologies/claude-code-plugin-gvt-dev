@@ -15,6 +15,13 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-11-28
+
+* **Update**: `maintainer/release-cycle-rules.md` says to check a CHANGELOG
+  sentence that says removed text moved, passage by passage: grep the new
+  tree for each removed sentence. It came from the retro of #1103. Not an
+  ingest; no `raw/` source drove it.
+
 ## 2026-11-27
 
 * **Update**: `process/issue-triage.md`'s Duplicates section says how to

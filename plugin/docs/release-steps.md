@@ -1,6 +1,8 @@
 # Release steps
 
-The skills `release-plugin` and `release-npm-package` run one release procedure. This file holds the steps that they share. Each skill reads a step here at the point where the skill cites it, by its number. Each skill keeps the steps and the invariants that only it has: the marketplace `source.ref` for a plugin, and the registry checks for an npm package.
+The skills `release-plugin` and `release-npm-package` run one release procedure. This file holds the steps that they share. Each skill reads a step here at the point where the skill cites it, by its number.
+
+> **The step numbers are a citation surface.** Both skills cite the steps as "shared step N", and this file cites them as "step N". Add a new step at the end. To insert or renumber a step, change every citation in the same commit. A test in the plugin's repository fails when a citation names no step. It cannot detect a citation that names an existing step that is no longer the step it meant. Each skill keeps the steps and the invariants that only it has: the marketplace `source.ref` for a plugin, and the registry checks for an npm package.
 
 In this file:
 
