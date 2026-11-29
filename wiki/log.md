@@ -17,6 +17,11 @@ the full maintenance schema.
 
 ## 2026-11-28
 
+* **Update**: `maintainer/release-cycle-rules.md` says which pull requests
+  need a CHANGELOG entry at release: each one that changes a file under
+  `plugin/`, and one outside `plugin/` only when it adds a new doc. It came
+  from the retro of the 6.4.0 release. Not an ingest; no `raw/` source drove
+  it.
 * **Update**: `maintainer/release-cycle-rules.md` says to check a CHANGELOG
   sentence that says removed text moved, passage by passage: grep the new
   tree for each removed sentence. It came from the retro of #1103. Not an

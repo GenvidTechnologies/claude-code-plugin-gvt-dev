@@ -194,6 +194,14 @@ When adding a **new** doc: list it in the index its readers use (a wiki page in 
 
 Use `/gvt-dev:release-plugin` — it owns the full release runbook: assessing repo state (and distinguishing a stale local checkout from a genuine inconsistency), bumping `plugin/.claude-plugin/plugin.json` `version`, moving the `plugin/CHANGELOG.md` `[Unreleased]` section, authoring the `release: vX.Y.Z` commit, pushing the annotated `vX.Y.Z` tag, bumping the plugin's `source.ref` in the marketplace catalog, and handing off the consumer-facing `/plugin update` step. The skill reads `paths.plugin_root` (`"plugin"`) from `.gvt-agent.json` to resolve those paths.
 
+**A release that the coach dispatches into a gvt-fleet worktree goes through the worktree's integration branch.** This is case A of shared step 2 in `plugin/docs/release-steps.md`:
+
+- The worktree's branch is an integration branch.
+- The release commit (the CHANGELOG move, and the version bump when it has not landed) reaches the integration branch from a side branch, through a pull request.
+- The final pull request of the integration branch merges the release commit into `main`.
+
+The release session works in the worktree, not in a fresh clone, and tags the squash commit of the final pull request. It merges no pull request: the user merges each side pull request into the integration branch, and the coach merges the final pull request. A release from a checkout that has `main` checked out is not in a worktree, so step 2 does not apply to it.
+
 The marketplace catalog ([`claude-code-gvt-marketplace`](https://github.com/GenvidTechnologies/claude-code-gvt-marketplace)) pins this plugin by a **plain annotated `vX.Y.Z` tag** via the `source.ref` field in its `.claude-plugin/marketplace.json`, using a `git-subdir` source with `"path": "plugin"` — the tag string (minus `v`) must equal `plugin/.claude-plugin/plugin.json` `version`. Consumers pick up a release with `/plugin update gvt-dev@gvt-plugins`.
 
 ## Conventions in this repo
