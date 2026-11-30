@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-11-30
+
+* **Update**: `process/issue-triage.md`'s Mutation recipes add "Label an
+  unlabelled issue": one `--add-label` call sets the category (or type), the
+  area and the priority of an issue that carries none of them. It came from
+  the retro of the triage of #1163 and #1165. Not an ingest; no `raw/`
+  source drove it.
+
 ## 2026-11-29
 
 * **Update**: `process/issue-triage.md`'s Dependencies section says to wrap
