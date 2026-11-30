@@ -241,6 +241,16 @@ and then the draft in the `comments` list: the earlier blocker then reads
 the cleared notes for #1069 and #1070: the draft alone printed `refs: []`, and
 with the comments the `Blocked by #1060` comment read `retracted: true`.
 
+Wrap a comment draft with the `number` of the issue that the comment goes on,
+not the number of the issue that it names. `extract` never prints a bare `#N`
+reference to the wrapper's own `number` (rule "an issue never references itself" in
+`plugin/skills/triage-issues/scripts/lib/refs-grammar.mjs`). So a
+`Relates to #N` draft wrapped as issue N prints `refs: []`, and the form looks
+unread. Observed in the triage of #1160 and #1161 (2026-11-29, read at
+4f336ed, gvt-dev 6.4.0): a `Relates to #1112` comment for #1160, wrapped with
+`number` 1112, printed `refs: []`; wrapped with `number` 1160, it printed one
+`relates-to` reference to #1112.
+
 A defect in the reference check can make an open issue read as blocked when
 it is not, or as ready when it is blocked. When triage finds such a defect,
 look for open issues that it changes now, and offer the smallest body edit

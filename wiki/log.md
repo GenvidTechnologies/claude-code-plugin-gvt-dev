@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-11-29
+
+* **Update**: `process/issue-triage.md`'s Dependencies section says to wrap
+  a comment draft for `extract` with the number of the issue that the comment
+  goes on: `extract` drops a reference to the wrapper's own number. It came
+  from the retro of the triage of #1160 and #1161. Not an ingest; no `raw/`
+  source drove it.
+
 ## 2026-11-28
 
 * **Update**: `maintainer/release-cycle-rules.md` says which pull requests
