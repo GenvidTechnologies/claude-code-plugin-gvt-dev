@@ -219,6 +219,16 @@ by one sentence that says how the two relate. Never write `Blocked by` for it,
 because the reference check reads that line as a blocker. Do not write
 `Related: #<id>`: the reference check does not read that form (#941).
 
+An issue can need a name that another open issue proposes, such as an
+`[artifact]` outcome, a label or a config key. When the issue can ship
+without the name, link the two with `Relates to`, not `Blocked by`, and
+write its acceptance row so that it holds in either order of merge: the
+row uses the name when it exists, and says what happens when it does
+not. Observed in the triage of #1168 (2026-12-01): #1168's finding needs
+the outcome for a right ask with a false supporting claim, which #910
+proposes. Its row uses that outcome when the agent has one, and reports
+a body correction otherwise.
+
 The reference check gives the relation of a `Relates to` or `Blocked by` line
 to every issue reference on that line, not only to the first. So write the
 sentence that says how the two relate with no other issue reference, and put
@@ -260,6 +270,20 @@ the new body, and show both results in the proposal. Observed in the triage of
 #951 (2026-11-14): #286 read as blocked by #260, because #260 was in a later
 sentence of its `Blocked by` line. Moving that sentence to its own paragraph
 left #193 as the only blocker.
+
+A possible unparsed gate can state a wait of another issue, as in
+"#233 must not ship before Part 2" under `## Sequencing` in #232. The
+issue that holds the section waits for nothing. Check that the other
+issue records the wait as a `Blocked by` line or comment. When it does
+not, propose a `Blocked by #<id>` comment on it through the "Link
+dependency" recipe. Then offer `Blocked by: none` as the first line of
+the section. A section that names an order and says that it is not a
+hard block gets `Blocked by: none` too. Run `extract` on the new body:
+`possibleGates` must no longer list the heading. Observed in the triage
+of #1168 and #1169 (2026-12-01): #233 already carried `Blocked by #232`
+comments of 2026-08-15 and 2026-08-18, and #315 said of #247 "Not a hard
+block". After `Blocked by: none` was added under each heading,
+`extract` printed no reference and no possible gate for either body.
 
 A body sentence about work on a branch that is not merged yet records what was
 read and where: "the #938 branch (141dec2) adds the lesson to
