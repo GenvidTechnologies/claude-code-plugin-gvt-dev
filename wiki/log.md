@@ -15,6 +15,16 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-01
+
+* **Update**: `process/issue-triage.md`'s Dependencies section adds two
+  rules. A possible unparsed gate that states a wait of another issue gets
+  `Blocked by: none` once the other issue records the wait. An issue that
+  needs a name another open issue proposes is linked with `Relates to`, and
+  its acceptance row holds in either order of merge. They came from the
+  retro of the triage of #1168 and #1169. Not an ingest; no `raw/` source
+  drove it.
+
 ## 2026-11-30
 
 * **Update**: `process/issue-triage.md`'s Mutation recipes add "Label an
