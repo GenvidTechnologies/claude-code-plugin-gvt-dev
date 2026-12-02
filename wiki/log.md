@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-02
+
+* **Update**: `process/issue-triage.md`'s "Set class" recipe runs the
+  gvt-fleet CLI through the workspace's `.claude/skills/lib/gvt-fleet.mjs`
+  wrapper, not `bin/gvt-fleet.mjs`, which the workspace no longer holds. It
+  came from the retro of the triage of #1172. Not an ingest; no `raw/` source
+  drove it.
+
 ## 2026-12-01
 
 * **Update**: `process/issue-triage.md`'s Dependencies section adds two
