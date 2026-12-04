@@ -138,6 +138,22 @@ tracker. Observed in the triage of #1141 and #1142 (2026-11-26, UTC): #1142
 got G21, and its other half, GenvidTechnologies/claude-code-plugin-gvt-fleet#190,
 had no labels and was not in the project.
 
+Sibling issues are a different case: the same kind of change proposed for
+each plugin, one issue per tracker, each complete on its own. They are not
+halves of one fix. They serve one goal, so propose one road block for all of
+them. When no option fits, propose a new one whose done-when names every
+sibling, and set it only on this tracker's issues: each sibling gets its road
+block in the triage of its own tracker. When the triage also files a split
+issue, file it before the new option is added, so that the done-when can name
+it by number. Observed in the triage of #1178 and #1179 (2026-12-04):
+GenvidTechnologies/claude-code-plugin-gvt-fleet#264,
+GenvidTechnologies/claude-code-plugin-gvt-fleet#265,
+GenvidTechnologies/claude-code-plugin-gvt-wiki#99 and
+GenvidTechnologies/claude-code-plugin-gvt-wiki#100 propose the same overview
+and guide for their plugins. G24 was added for the six issues before the split
+#1180 was filed, so its done-when first named #1180 only as "the issue split
+from it", and a second write of the option's description was needed.
+
 ## Labels
 
 - `type:*` — exactly one (mutually exclusive): `type:bug`, `type:crash`, `type:regression`.
