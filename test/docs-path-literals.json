@@ -252,7 +252,7 @@
     "note": "A path-boundary example that shows a look-alike path (mydocs/issue-triage.md) which must not match; it is not a read instruction."
   },
   {
-    "file": "plugin/skills/triage-issues/SKILL.md",
+    "file": "plugin/skills/triage-issues/contract-setup.md",
     "anchor": "parent directory, under `docs/`, or at the top level",
     "token": "docs/",
     "kind": "heuristic",
