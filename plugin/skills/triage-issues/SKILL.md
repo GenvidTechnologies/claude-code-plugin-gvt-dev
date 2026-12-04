@@ -82,11 +82,7 @@ its location) and the `bugTracker` block in `.gvt-agent.json` (access mechanics)
    `CONVENTIONS.md` describes (the same rule `/gvt-dev:audit-conventions` itself
    uses). Resolution never checks that the file exists. Every later mention of the contract in this skill means this resolved
    path. Locate it, and independently check for a **near-miss** — a
-   hand-authored triage doc that exists under a different name. This guards
-   against a real failure mode (issue #178): a repo can carry a doc written
-   before the `triage-bugs` → `triage-issues` rename, or under a typo'd name,
-   and under exact-filename resolution it reads as "absent" while the real,
-   hand-authored contract sits dead and unread.
+   hand-authored triage doc that exists under a different name.
 
    **Scan the top level of the resolved contract's parent directory, and the
    top level of `docs/` — both explicitly non-recursive.** (With no override,
@@ -129,33 +125,34 @@ its location) and the `bugTracker` block in `.gvt-agent.json` (access mechanics)
      a wiki derived page citing the other would otherwise escape the veto.
 
    Combine detection with canonical-file presence into five outcomes,
-   resolved **before any routing to §0b**:
+   resolved **before any routing to the branches that establish the
+   contract**. Those branches are in
+   [`contract-setup.md`](contract-setup.md), beside this file. Read it when
+   one of the three outcomes that route there applies:
    - **5.x location** (no `paths['docs/issue-triage.md']` override, nothing at
      the wiki-derived default, and `docs/issue-triage.md` present) → route to
-     §0b's "Contract at the 5.x location" branch, before any near-miss
-     routing. Once that branch pins or moves the file, resolve again and take
-     the matching outcome below; a near-miss candidate that remains is then a
-     dead duplicate of a present contract.
+     the "Contract at the 5.x location" branch of `contract-setup.md`, before
+     any near-miss routing. Once that branch pins or moves the file, resolve
+     again and take the matching outcome below; a near-miss candidate that
+     remains is then a dead duplicate of a present contract.
    - **Canonical, no near-miss** (the resolved path present) → proceed to
      step 2.
-   - **Near-miss, no canonical** → route to §0b's "Near-miss found" branch.
-   - **Absent** (neither present) → route to §0b's "No contract at all"
-     branch.
+   - **Near-miss, no canonical** → route to the "Near-miss found" branch of
+     `contract-setup.md`.
+   - **Absent** (neither present) → route to the "No contract at all" branch
+     of `contract-setup.md`.
    - **Both present** — a dead duplicate, possibly contradicting the live
      contract → proceed to step 2 as normal (the canonical file *is* the
-     contract; nothing routes to §0b). Then, **during §0c**, report the
-     duplicate by path and offer either removing it or merging its content
-     into the canonical file. Interactively, offer that choice per-option; in
-     `--non-interactive` and `--force` alike, defer it, leave both files
-     untouched, and carry it into the §5 closing summary as an outstanding
-     item.
+     contract). Then, **during §0c**, resolve the duplicate as the "Stale
+     duplicate" section of `contract-setup.md` describes. In
+     `--non-interactive` and `--force` alike, that section defers it.
 2. **Read the `bugTracker` block** from `.gvt-agent.json` (full workflow only —
    the §0a groom skips this). If it is **absent**, this is not a hard stop: the
    **§0a light-touch groom** already operates directly via the tracker's native CLI
    (e.g. `gh`) with no `bugTracker` block, so offer that path for a quick groom.
    For the full analyst-driven workflow, offer to add a `bugTracker` block (show the
-   example block at the bottom of this skill); proceed with §1 onward only once it
-   exists.
+   example `bugTracker` block in [`bugtracker-example.md`](bugtracker-example.md), beside this
+   file); proceed with §1 onward only once it exists.
 3. **Reconcile the resolved contract** (→ §0c) — label keys, set recipes, required
    headings, registration. Runs for **any resolved contract** — freshly
    scaffolded, adopted via rename, or **already-canonical** — and is
@@ -178,7 +175,8 @@ its location) and the `bugTracker` block in `.gvt-agent.json` (access mechanics)
    runs unattended; `--force` additionally permits destructive actions unattended, but still never
    removes a stale duplicate, never auto-picks between near-miss candidates,
    never moves a file into or inside the wiki, and never moves or copies a file
-   onto an existing one (the occupied-destination rule, §0b; §4). Creating a new
+   onto an existing one (the occupied-destination rule of `contract-setup.md`;
+   §4). Creating a new
    file, appending an index entry (§0c) and inserting a config key are not
    moves and stay automatic as §4 states.
 
@@ -201,163 +199,7 @@ contract or `bugTracker` writes, and no `triagedLabel` stamp. It
 
 When the groom reveals a backlog large or bug-heavy enough to warrant the full
 taxonomy, stop and offer to scaffold the contract at its scaffold target
-(→ §0b) rather than grooming on.
-
-### 0b. Establish the contract
-
-**Contract at the 5.x location.** Step 1 found no
-`paths['docs/issue-triage.md']` override, nothing at the wiki-derived default
-(`<wikiDir>/issue-triage.md`), and a file at `docs/issue-triage.md`, where 5.x
-versions of this plugin looked for the contract. That file is the contract, not
-a near-miss, so none of the near-miss options below applies. Offer two options
-via `AskUserQuestion`:
-- **Pin it** — the **default**. Insert
-  `paths['docs/issue-triage.md'] = "docs/issue-triage.md"` into
-  `.gvt-agent.json` as a key insertion that preserves every other key. The file
-  stays where it is. Then resolve again: the outcome is "Canonical".
-- **Move it to the wiki-derived default.** Do the near-miss rename below, with
-  the scaffold target ("No contract at all" below), its occupied-destination
-  rule and its write order. Then fall through to step 3.
-
-In `--non-interactive` and under `--force` alike, **pin and report**: insert the
-override, leave the file where it is, and carry into the §5 closing summary that
-the contract sits at the 5.x location, with the move an interactive run would
-offer. Nothing moves into the wiki unattended. Inserting a config key is not a
-move (§0 step 5).
-
-**Near-miss found.** Step 1 detected a file (under the resolved contract's
-parent directory, under `docs/`, or at the top level of `<wikiDir>/` or
-`<wikiDir>/process/`) that looks like the triage contract under
-a different name, with no canonical file at the resolved path present.
-Report, for every candidate:
-- its path,
-- its first line,
-- its heading list (`##`/`###` lines), and
-- whether it carries the marker line — a marker-bearing candidate is far more
-  likely to be the dead-orphan case than a coincidental filename match.
-
-**Rank marker-bearing candidates first.** If more than one near-miss exists,
-present all of them — never auto-pick one.
-
-Offer three options via `AskUserQuestion`:
-- **Rename it to the contract path** — the **default**. `git mv` the file
-  when it is tracked, a plain filesystem move otherwise; this preserves every
-  hand-authored word. Then fall through to step 3 as if the contract had
-  always lived at the resolved path. With a `paths['docs/issue-triage.md']`
-  override, the rename target is the override path. With none, the rename
-  target is the scaffold target ("No contract at all" below):
-  `<wikiDir>/process/issue-triage.md` when `<wikiDir>/process/` exists, else
-  `<wikiDir>/issue-triage.md`, so a wiki-resident candidate is never moved out
-  of the bundle. Show that destination in the offer.
-  - **Occupied destination.** No file is ever moved or copied onto an existing
-    file unattended, whether it is this rename's move or the scaffold's copy
-    below. A destination counts as occupied when anything other than the
-    candidate itself exists at that path (a file the derived-page veto
-    excluded can sit there). Interactively it is a conflict: never write onto
-    it. Report both files, and offer to keep both, to merge (preview, then
-    apply, per `development-principles.md` principle #6), or to pick a
-    different destination. Under `--force` and `--non-interactive` it defers:
-    write nothing, and report the occupied path in §5 as outstanding (with the
-    candidate's path too, for a rename).
-  - **Write order.** The rename moves the file first and then, when the target
-    is `<wikiDir>/process/issue-triage.md`, writes the `paths` override (the
-    wiki-derived default needs none). A stop in between leaves the file at
-    `<wikiDir>/process/issue-triage.md` with no override; the next run's scan
-    finds it at its own target, where only the override is written, so it
-    heals. (The scaffold
-    branch below writes the override first instead, and heals because the
-    scaffold re-offers on Absent.)
-  - If the candidate already sits at that target path, there is nothing to
-    move: write only the override. §0c then registers it under the wiki
-    regime.
-- **Replace it with a fresh scaffold** — destructive. Enumerate exactly what
-  gets discarded (the file's path, size, and heading list) and, per
-  `development-principles.md` principle #6, **preview the plan in one turn and
-  apply it in the next**, only after the user has seen it, before writing
-  anything.
-- **Keep both** — the skill still reads only the resolved path, so state
-  plainly that choosing to keep both files leaves the near-miss dead and
-  unread, and carry it into the §5 closing summary as an outstanding item.
-
-On the **rename** option specifically, do not carry over the scaffold
-branch's variant-matching nudge — an adopted, hand-authored doc has no chosen
-variant to match. §0c's evidence-based label-keys check, and its
-required-headings check, run instead once the contract is adopted. (**Replace**
-produces a fresh scaffold, so the nudge still applies there; **keep both**
-leaves no resolved contract, so §0c does not run at all.)
-
-In `--non-interactive`, **defer**: report the near-miss and the three options
-above, write nothing — no rename, no scaffold — and stop the run, recording
-the deferral as an outstanding item. This deliberately departs from issue
-#178's own acceptance criterion, which asked for unattended auto-rename:
-renaming a hand-authored consumer file unattended is a write the §4 safety
-table had no row for, and deferring still prevents the double-scaffold
-outcome without an unattended mutation of the user's file. **Inside the wiki,
-nothing moves unattended:** a candidate whose source lies inside `<wikiDir>/`,
-or whose rename destination does (the wiki default or an override path), defers
-under `--force` and under `--non-interactive` alike. Report it in §5 as
-outstanding, with the destination an interactive run would offer. The
-`--force` rename (the documented default) applies only when the source and
-the destination are both outside the wiki, exactly one marker-bearing
-candidate exists, and the destination is not occupied (the occupied-destination
-rule above); then
-§0c's required-headings check runs report-only and its registration sub-block
-runs automatically. In the mixed case, one marker-bearing candidate plus
-glob-only candidates, rename the marker-bearing one; the glob-only candidates
-stay deferred. A glob-only candidate (matched by filename alone) is carried into §5 as outstanding, and so are all
-candidates when two or more are marker-bearing (never auto-pick).
-
-**No contract at all.** If the resolved path is absent, offer to scaffold it
-there — do not guess conventions. **Scaffold target.** With a
-`paths['docs/issue-triage.md']` override, the target is the override path.
-With none, the target is `<wikiDir>/process/issue-triage.md` when
-`<wikiDir>/process/` exists, else `<wikiDir>/issue-triage.md`. This choice
-covers the scaffold only: no contract exists at either location when the
-target is chosen. (A rename checks its resolved destination, and an occupied
-one is a conflict; see above.) The scaffold target is checked against the
-occupied-destination rule (above) before anything is written, so a deferred or
-declined scaffold leaves `.gvt-agent.json` untouched. For the
-`<wikiDir>/process/issue-triage.md` target, the skill writes the override
-before the file on acceptance: it inserts `paths['docs/issue-triage.md']`
-into `.gvt-agent.json` as a key insertion that preserves every other key, then
-copies the template. If a run stops between the two writes, the next run
-resolves the override, finds it Absent and re-offers the scaffold, so it heals
-itself; the reverse order would leave an unread file. The
-`<wikiDir>/issue-triage.md` target is the wiki-derived default and needs no
-override, so the skill only copies the template. Step 1's near-miss scan also covers the
-top level of `<wikiDir>/` and `<wikiDir>/process/`, so a
-`wiki/bug-triage.md` is not missed and double-scaffolded. Two bundled templates exist; pick the one
-that matches the repo's label scheme:
-- `${CLAUDE_PLUGIN_ROOT}/skills/triage-issues/issue-triage.template.md` — the
-  **structured** variant (`type:*` / `priority/*` / `area:*` taxonomy).
-- `${CLAUDE_PLUGIN_ROOT}/skills/triage-issues/issue-triage.flat.template.md` — the
-  **flat** variant for repos using a simple category-label set (e.g. GitHub's
-  defaults: `bug`, `enhancement`, `documentation`, `duplicate`, `question`,
-  `wontfix`) with no `type:`/`priority/`/`area:` scheme.
-
-**Detect the default:** probe the repo's labels (`gh label list --json name -L 200`,
-or the tracker equivalent). If any label name is prefixed `type:` or `priority/`,
-default to **structured**; otherwise default to **flat**. Confirm the choice with
-the user (`AskUserQuestion`, detected default first) before copying — the probe is
-a heuristic, not a verdict. Once scaffolded, remind the user to set the
-`bugTracker` block's `needsInfoLabel`/`triagedLabel` to match the chosen variant
-(the flat variant reuses `question` for needs-info). In `--non-interactive`, copy
-the detected default without asking.
-
-**Wiki-bundle target.** When the resolved path lies inside `wiki.wikiDir`
-(read from `.gvt-agent.json`, default `wiki`), the scaffolded file opens with
-a minimal OKF frontmatter block — `---`, `type: convention`, a `title`, a
-`description`, `---` — before the template body: the wiki schema (`wiki/schema.md`,
-OKF §4.1/§11.2) requires a non-empty `type` on every page,
-and the `title` and `description` give the index entry text to quote.
-
-Once scaffolded, §0c's "Registration follows the contract's location"
-sub-block registers the new contract in the index its location calls for.
-
-**If the user declines scaffolding, or a quick scan of the open backlog shows no
-bugs** (a tiny enhancement/chore backlog where the full taxonomy is overkill),
-offer a **light-touch groom** instead (→ §0a, which skips the rest of §0).
-Otherwise proceed with the full workflow only once the contract exists.
+(→ "No contract at all" in `contract-setup.md`) rather than grooming on.
 
 ### 0c. Reconcile the resolved contract
 
@@ -367,10 +209,11 @@ or already-canonical — and is **skipped on the §0a light-touch path**.
 **Label keys.** Check `bugTracker.triagedLabel` and `bugTracker.needsInfoLabel`
 against the repo's actual label set.
 
-- **Reuse the label set §0b already probed when one is available** (the
-  scaffold branch's `gh label list --json name -L 200`, or the tracker
-  equivalent); **fetch it on demand here otherwise** — the already-canonical
-  path never enters §0b, so nothing has probed yet. Either shape is fine; the
+- **Reuse the label set `contract-setup.md` already probed when one is
+  available** (the scaffold branch's `gh label list --json name -L 200`, or
+  the tracker equivalent); **fetch it on demand here otherwise** — the
+  already-canonical path never enters `contract-setup.md`, so nothing has
+  probed yet. Either shape is fine; the
   point is never probing twice when the set is already in hand.
 - A key naming a label that does not exist → **warn at load time**, print the
   exact fix commands (create the label, or repoint the config key), and
@@ -380,6 +223,8 @@ against the repo's actual label set.
   rather than warning — a truncated list would produce false "label missing"
   reports.
 - If `bugTracker` is absent there is nothing to check; say so and move on.
+- On the adopted and already-canonical paths this check replaces the scaffold
+  branch's variant-matching nudge. Do not repeat that nudge here.
 
 **Set recipes.** Check each set recipe in the resolved contract (set category,
 set type, set priority). Warn when one
@@ -391,20 +236,9 @@ label of the recipe's own set (from the contract's taxonomy) for the
 placeholder, and warn if any substitution lands in that recipe's remove list. Print the fix: rewrite
 the recipe in the others-only form the bundled templates use, where
 `--remove-label` lists only the other labels of that kind and is omitted when
-there are none. **No automatic write in either mode**; §3 strips the
-overlapping label for the call in the meantime.
-
-Why this matters: the origin repo's contract declared a `needs-info` label
-that did not exist there. Nothing surfaced it, and the flag-missing-info
-recipe would have failed — or created a spurious label — only later, when
-that specific recipe fired. This turns a latent mid-run failure into a
-load-time warning.
-
-This is an evidence-based check, and it **replaces** the scaffold branch's
-blind variant-matching nudge (the one telling the user which label keys the
-just-copied template expects) on the adopted and already-canonical paths.
-**Leave that nudge where it is in the scaffold branch** — it is still correct
-there, where a variant was just chosen — and do not duplicate it here.
+there are none. **No automatic write in either mode.** Until the recipe is
+rewritten, each §3 call of it runs without the overlap: drop the label it adds
+from its remove list for that call, run the call, and note the strip for §5.
 
 **Required headings.** Check the resolved contract for the eight headings the
 skill and analyst locate guidance by: `## Types`, `## Priorities`,
@@ -442,7 +276,7 @@ contract belongs in depends on whether the resolved contract lies inside W.
 - **Wiki regime** (contract inside W, wherever T lies). The contract is
   registered in a wiki index (below), and a T that lies outside W is never
   written.
-  - **After a wiki-default rename (§0b), first,** if any wiki index that linked
+  - **After a wiki-default rename (`contract-setup.md`), first,** if any wiki index that linked
     the candidate's old path (the root index and any subdirectory index alike)
     still links it, update each such link to the new path; when
     `wiki.indexCommand` is set, report each stale link instead of editing.
@@ -470,19 +304,12 @@ contract belongs in depends on whether the resolved contract lies inside W.
     is unset, **offer** the entry interactively and write it **automatically**
     under `--non-interactive`.
 
-**Do not write on the "keep both" outcome** from §0b — there the indexed
-path is not the contract.
+**Do not write on the "keep both" outcome** of the near-miss branch in
+`contract-setup.md` — there the indexed path is not the contract.
 
-**Stale duplicate.** Only on step 1's **both present** outcome, where a
-near-miss sits alongside a canonical file at the resolved path. The canonical
-file is the contract and the run proceeds normally; the near-miss is dead
-weight that may contradict it — and, having never been read, may be the older
-and more carefully written of the two. Report it by path, with its first line
-and heading list so the user can judge, then offer either **removing** it or
-**merging** its content into the canonical file. Removal is destructive and a
-merge rewrites the live contract, so both take per-option approval and the
-preview-then-apply discipline of `development-principles.md` principle #6.
-In `--non-interactive`, defer and write nothing; `--force` defers it too and never removes it unattended. Either way, carry the outcome into the §5 closing summary.
+**Stale duplicate.** On step 1's **both present** outcome, resolve the
+near-miss as the "Stale duplicate" section of
+[`contract-setup.md`](contract-setup.md) describes.
 
 ## 1. Dispatch exploration (Phase 1)
 
@@ -546,7 +373,7 @@ For each action-set issue, gather its work from three places in the analyst's
 report: its **Per-issue enrichment** row, its entry under the verification
 findings, and any Phase 1 relational findings whose membership includes this
 issue's number (duplicate-cluster membership, an accepted dependency, an approved
-split). Present them together, then apply the approved changes using the **Mutation recipes** in the resolved contract:
+split). Present them together, then apply the approved changes using the **Mutation recipes** in the resolved contract (a set recipe that §0c "Set recipes" warned about runs with the strip that section states):
 
 - type / priority / field updates, label add/remove, body language fixes;
 - `needsInfoLabel` + a comment when a required field is missing (or let the
@@ -640,24 +467,10 @@ split). Present them together, then apply the approved changes using the **Mutat
   finding. A `Blocks`, `Relates to` or `qualifier` reference whose target is not
   known to be open, closed or not open (unread, or read as a pull request or as
   not found) has outcome `unknown`, never blocks and is not a finding either.
-  On a `Blocked by` or `Depends on` line, or a plain line under a
-  `Blocked by` or `Depends on` heading, a reference inside a parenthetical, or
-  right after "sub-issue of", "part of", "child of", "see", "cf.", "per", "as in",
-  "from" or "under", has relation `qualifier`, unless the parenthetical opens
-  with "and", "or", "plus", "also", "&", "+" or ",", as in `Blocked by #5 (and #6)`,
-  which holds a real blocker. Only the sentence that holds the statement names
-  blockers: on a `Blocked by` or `Depends on` line, a reference in a later
-  sentence also has relation `qualifier`, as in `Blocked by #5. #6 is related.`
-  A sentence ends at `.`, `!` or `?` followed by a space or the end of the
-  line, after any closing emphasis, bracket or quote, as in
-  `**Blocked by #5.** #6 is related.` A mark inside a parenthetical, a run such
-  as `...`, and the full stop of `cf.`, `e.g.`, `i.e.`, `etc.`, `vs.` or `viz.`
-  end no sentence. A plain line under a
-  `Blocked by` or `Depends on` heading has no statement sentence, so every
-  reference on it stays in scope. A blocker line left with no other reference
-  is `unresolvable` kind `prose`. A blocker statement whose sentence is `none`
-  (also `nothing`, `n/a` or a dash), optionally followed by a parenthetical, is
-  no statement and yields no reference, also from a later sentence of its line.
+  Take each reference's relation from the record. The rule that makes a
+  reference a `qualifier`, and the rule for where a blocker statement ends, are
+  stated in the "Relations" item of step 8 of `gvt-dev:issue-triage-analyst`,
+  and `scripts/issue-refs.mjs` applies them; do not restate or re-derive them here.
   A remedy that edits the body is offered with per-issue approval;
   annotate the line or row and never tick or untick it, because ticking is reverse
   propagation and out of scope:
@@ -745,13 +558,6 @@ split). Present them together, then apply the approved changes using the **Mutat
 Apply one issue fully before moving to the next. If a write fails, stop on that
 issue, report the failure, and do **not** stamp `triagedLabel`.
 
-**Legacy set recipes.** A contract scaffolded before the others-only form may carry a
-set recipe (set category, type or priority) that
-names the label it adds in its own remove list. Running it as written can
-strip the label it just added. When the recipe does, drop that label from the
-remove list for that call, run the call, and note the strip for §5. §0c reports
-the same pattern at load time.
-
 **A blocked create is not a plain failure — recover it.** When a split/sub-issue
 `gh issue create` is blocked by the auto-mode write-classifier (a `Bash(gh issue
 *)` allow-rule does not override that gate) or a permission prompt the user isn't
@@ -765,11 +571,11 @@ regardless; only the create is best-effort (see
 
 | Action | Interactive (default) | `--non-interactive` |
 |---|---|---|
-| Near-miss contract resolution — rename to the resolved path, or replace it (§0b) | preview, then per-option approval | **deferred** unless `--force`, which takes the **rename** default for a sole marker-bearing candidate when neither it nor its destination is inside the wiki and the destination is not occupied (glob-only candidates alongside it stay deferred); a candidate or destination inside the wiki, an occupied destination (§0b), or more than one marker-bearing candidate stays deferred (nothing is moved into or inside the wiki unattended) |
+| Near-miss contract resolution — rename to the resolved path, or replace it (`contract-setup.md`) | preview, then per-option approval | **deferred** unless `--force`, which takes the **rename** default for a sole marker-bearing candidate when neither it nor its destination is inside the wiki and the destination is not occupied (glob-only candidates alongside it stay deferred); a candidate or destination inside the wiki, an occupied destination (`contract-setup.md`), or more than one marker-bearing candidate stays deferred (nothing is moved into or inside the wiki unattended) |
 | Contract registration — a docs-index row or a wiki-index entry (§0c) | offer | auto-apply, except a generated wiki index (`wiki.indexCommand` set), which is reported, never edited |
-| Write the `paths` override for a wiki-default scaffold or rename (§0b) | part of that approval | automatic with the scaffold only, and not when the scaffold target is occupied (§0b); a wiki rename never runs unattended |
+| Write the `paths` override for a wiki-default scaffold or rename (`contract-setup.md`) | part of that approval | automatic with the scaffold only, and not when the scaffold target is occupied (`contract-setup.md`); a wiki rename never runs unattended |
 | Update a stale wiki-index link after a wiki-default rename (§0c) | part of the rename approval | not reached; a wiki rename never runs unattended |
-| Stale-duplicate resolution — remove or merge a dead near-miss alongside a canonical contract (§0c) | preview, then per-option approval | **deferred**, including under `--force` |
+| Stale-duplicate resolution — remove or merge a dead near-miss alongside a canonical contract (`contract-setup.md`) | preview, then per-option approval | **deferred**, including under `--force` |
 | Field / label / priority / body / language (except a verification-finding rewrite — next row) | per-issue approval | auto-apply |
 | Body rewrite from a verification finding (§3) — an `[artifact]` rewrite or a `[comments]` reconciliation | per-issue approval | **comment only** — the finding is posted as a comment; the body is rewritten only under `--force` |
 | `needs-info` label + comment | approve | auto-apply |
@@ -799,12 +605,13 @@ heading and line (with the rewrite applied or declined, or only reported under
 approved close left outstanding for lack of a Close recipe.
 
 Report the label readback per issue (§3): matched, re-applied, or failed. Report
-any legacy-guard strips (§3), and §0c's set-recipe warning. Do not cite the write
+each set-recipe strip (§0c "Set recipes", made in §3), and §0c's set-recipe warning. Do not cite the write
 loop's own exit codes as evidence.
 
 Also report, when §0 produced them: how the contract was resolved (scaffolded /
 adopted, and from which near-miss path / already canonical); any deferred
-near-miss resolution (§0b's `--non-interactive` defer, so a stopped run leaves a
+near-miss resolution (the `--non-interactive` defer of the near-miss branch in
+`contract-setup.md`, so a stopped run leaves a
 record of why), including a near-miss whose source or destination is inside the
 wiki with the destination an interactive run would offer, an occupied
 destination with both paths, and each stale wiki-index link updated or reported
@@ -815,39 +622,6 @@ docs regime, or the wiki index written under the wiki regime), or why none did
 or an unreachable subtree); and any dead duplicate carried forward from the both-present outcome or a "keep
 both" choice. Report each vetoed candidate by path and the veto that removed it
 (index file, or derived page), so a wrong veto stays visible.
-
-## Example `bugTracker` block
-
-Add this to `.gvt-agent.json` (GitHub / `gh` example — adjust queries, labels,
-and the CLI for your tracker):
-
-```json
-"bugTracker": {
-  "kind": "github",
-  "actionQuery": "gh issue list --state open -L 200 --json number,title,labels,body,assignees,author,createdAt,milestone",
-  "comparisonQuery": "gh issue list --state all -L 500 --json number,title,labels,state",
-  "readOne": "gh issue view {id} --json number,title,body,labels,comments",
-  "commentsQuery": "gh issue list --state open -L 200 --json number,comments",
-  "structureQuery": "gh issue list --state open -L 200 --json number,parent,subIssuesSummary",
-  "refStateQuery": "gh api repos/{repo}/issues/{id} --jq '{number,state,state_reason,closed_at,pull_request:(.pull_request != null),sub_issues_summary}'",
-  "triagedLabel": "triaged",
-  "needsInfoLabel": "needs-info"
-}
-```
-
-Keep `actionQuery` scoped to the **whole open backlog** — do **not** narrow it to a
-single label (e.g. `--label bug`). The triage-need detection subtracts only
-`triagedLabel`, so a label-scoped `actionQuery` silently hides untriaged issues
-that don't match the label (enhancements, docs, tech-debt), making the backlog look
-groomed when it isn't.
-
-`commentsQuery`, `structureQuery` and `refStateQuery` feed the analyst's `[refs]`
-cross-reference check, and all three are optional. `commentsQuery` and
-`structureQuery` are bulk fetches: give them the **same `-L` as `actionQuery`**
-(200 in the example above), so truncation (a
-returned count equal to `-L`) is detected consistently across them. JSON has no
-comments, so the constraint lives here. `refStateQuery` is a per-reference lookup
-and takes `{repo}` and `{id}`; it has no `-L`.
 
 ## Writing style
 
