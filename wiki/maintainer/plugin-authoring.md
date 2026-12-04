@@ -1,7 +1,7 @@
 ---
 type: practice-note
 title: 'Authoring Genvid Plugins'
-description: 'Cross-plugin authoring gotchas — shipping MCP servers via plugin.json, npx package-name resolution, version pinning, step renumbering, example naming, a small model''s output template, verbatim output a reader or script must find, and docs/ paths in a skill or agent body.'
+description: 'Cross-plugin authoring gotchas — shipping MCP servers via plugin.json, npx package-name resolution, version pinning, step renumbering, example naming, a small model''s output template, verbatim output a reader or script must find, docs/ paths in a skill or agent body, and moving a skill section into a reference file.'
 tags: [maintainer, plugin-authoring]
 status: stable
 ---
@@ -182,6 +182,35 @@ the audit scans, paste the skeleton the failure message prints into
 file. The closed list of kinds and their meanings is in ADR-0103. D3 fails an
 entry whose anchor matches no block or more than one, or whose block now carries
 the resolution, so delete an entry when its line goes.
+
+## Moving a skill section into a reference file
+
+A long skill body can keep a branch that few runs take in a reference file
+beside its `SKILL.md`, as `plan-task/approval-and-audit.md` and
+`triage-issues/contract-setup.md` do. The move changes more than the two files:
+
+- **Link it relatively.** Write ``[`name.md`](name.md)``. The link destination
+  takes no backticks: `test/plugin-links.test.mjs` fails a destination that
+  names no file. In #1109 a `replace_all` that put backticks around
+  `(contract-setup.md)` also changed two link destinations, and only the code
+  review found it. Before a `replace_all`, check whether the string also
+  occurs as a link destination.
+- **Say whose numbers it uses.** Open the reference file with a line that says
+  its section and step numbers (`§0 step 1`, `§4`) name sections of `SKILL.md`.
+- **Keep cited numbers.** When the moved section had a number, do not renumber
+  the sections after it if other files cite them. `triage-issues` kept §0c
+  after §0b moved out.
+- **Repoint every citation.** Search the plugin, `wiki/` (outside
+  `wiki/decisions/`) and the tests for the old section number and its title.
+  The rows of a Safety table and a closing summary often cite it.
+- **Move the literal entries.** An entry in `test/docs-path-literals.json`
+  whose anchor moved needs the new file in its `file` field. The
+  `docs-path-prose` test reports the old entry as stale.
+- **Check each "restated" sentence before you cut it.** For each sentence of a
+  passage that an issue calls restated, name the place that states it. A
+  sentence that has no other home is an instruction: keep it, shortened if
+  you like. In #1109 the review found four such sentences in passages the issue
+  called restated.
 
 ## Example
 

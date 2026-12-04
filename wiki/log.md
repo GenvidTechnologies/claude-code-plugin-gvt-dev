@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-03
+
+* **Update**: `maintainer/plugin-authoring.md` adds a section, "Moving a skill
+  section into a reference file": link it relatively, say whose section
+  numbers it uses, keep cited numbers, repoint citations and literal entries,
+  and check each "restated" sentence before cutting it. It came from the retro
+  of #1109. Not an ingest; no `raw/` source drove it.
+
 ## 2026-12-02
 
 * **Update**: `process/issue-triage.md`'s "Set class" recipe runs the
