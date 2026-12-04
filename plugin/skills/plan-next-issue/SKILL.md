@@ -79,20 +79,22 @@ re-implements their work.
    - **Host-derived native CLI (preferred).** If `repo.host` maps to a tracker
      with a usable issue CLI, drive the backlog directly with it for this run:
      `repo.host: github` → `gh issue list` / `gh issue view` (the same commands the
-     `bugTracker` example uses). Treat the host-native list as the action query and
+     example `bugTracker` block uses; it is in
+     `${CLAUDE_PLUGIN_ROOT}/skills/triage-issues/bugtracker-example.md`). Treat the host-native list as the action query and
      `gh issue view {id}` as the read. The list must request the fields §2's
      ranking needs, e.g. `gh issue list --state open -L 500 --json
      number,title,labels,body,createdAt,milestone`. *(Only `github` currently has a usable native
      issue CLI; `bitbucket` has none — for it, use the options below.)* This skill
      still performs **no writes**, so do not persist anything automatically; once a
-     run succeeds, **print a suggested `bugTracker` block** (the example from
-     `gvt-dev:triage-issues`, adjusted to the repo) and invite the user to add it
+     run succeeds, **print the example `bugTracker` block, adjusted to the repo**,
+     and invite the user to add it
      so the next run is fully configured.
    - **Name the issue(s) directly** — the user supplies issue numbers and we skip
      to step 3 (no fetch needed). The readiness of a directly named issue is
      checked by `plan-task` in its Phase 0, before it dispatches the analyst, so
      this path is covered where it forks.
-   - **Add a `bugTracker` block** — see the example in `gvt-dev:triage-issues`.
+   - **Add a `bugTracker` block** — see the example `bugTracker` block in
+     `${CLAUDE_PLUGIN_ROOT}/skills/triage-issues/bugtracker-example.md`.
 2. **Confirm mode:** interactive by default. `--non-interactive` (alias `--auto`)
    runs unattended; `--force` additionally lets the delegated `triage-issues`
    perform destructive actions unattended (it is otherwise deferred).
@@ -159,13 +161,8 @@ Detect whether the backlog needs grooming before planning:
   *"N open issues are untriaged. Triage first so the shortlist is deduplicated and
   enriched?"* If the user accepts, **invoke `gvt-dev:triage-issues`** and keep
   its analyst report (priorities, enrichment) in hand for step 2. **A small
-  backlog is not by itself a reason to skip.** Dedup/linking value does shrink
-  as the untriaged count drops, but triage's other two payloads — per-issue
-  **enrichment** (label completeness, body accuracy, cross-reference correctness)
-  and **staleness detection** (the analyst's verification step) — are per-issue and don't shrink with count;
-  staleness in fact *grows* with issue age. Neither is reachable from §2's fetch,
-  which is metadata-only by design. So the untriaged count is one input to the
-  skip decision, not the criterion.
+  backlog is not by itself a reason to skip**: the untriaged count is one input
+  to the skip decision, not the criterion. The skip rule is below.
 
   Lean toward **offering** whenever a candidate shows, for example:
   - it is **unlabeled** — never triaged at all, as opposed to triaged-and-clean;
@@ -177,11 +174,8 @@ Detect whether the backlog needs grooming before planning:
   - it is **old relative to its subject's release cadence** (e.g. a pin-bump
     issue several releases stale).
 
-  These are examples, not a closed list. The fourth trigger doesn't duplicate
-  §2's `git log origin/<default-branch> -- <target>` probe: that probe fires
-  only for issues naming a concrete file target, is a soft signal about the
-  file, and runs **after** this skip decision, so it cannot inform it — triage
-  instead reads full bodies and the closed-issue comparison set.
+  These are examples, not a closed list. §2's probe of a named target runs
+  after this decision, so it cannot inform it.
 
   A reference stated in an issue's **title**, or the blocker a blocked-labelled
   issue states, is also a reason to offer, once it has cleared: the label may
@@ -573,12 +567,8 @@ Route the selection into `gvt-dev:plan-task`:
   **sequential** (one run per issue, no combining). On any sequential path — and
   between clusters — after each `plan-task` returns control, resume here with the
   next cluster/issue until the shortlist is exhausted; the queue lives on this thread.
-  Across these sequential runs `plan.md` is a **per-issue transient** (its persisted artifacts
-  `plan.requirements.md` and `plan.design.md` are transient the same way and are
-  classified with it): it's gitignored, so the prior issue's plan survives the `git checkout` onto the next
-  issue's branch. That lingering plan is **spent** (its tasks were just committed),
-  not pending — `plan-task`'s Phase 4 guard classifies it as such and overwrites it,
-  so don't pre-rename or preserve it between issues.
+  Do not rename or preserve the previous issue's `plan.md` between runs:
+  `plan-task`'s Phase 4 guard classifies it as spent and overwrites it.
 
 Hand off cleanly: once `plan-task` takes over, it owns the analysis → design →
 planning checkpoints and the plan/branch creation. This skill's job ends at the
@@ -649,14 +639,10 @@ holding a possible unparsed gate under `--non-interactive`) with its state and
 reason, and, for a gate, the heading it names, and every close proposal made
 or left unapplied. Point the user at the plan(s) `plan-task` produced.
 
-If a delegated skill (`triage-issues`, `plan-task`) drafted a follow-up issue but
-its `gh issue create` was blocked — the auto-mode write-classifier denied it (a
-`Bash(gh issue *)` allow-rule does not override that gate) or a permission prompt
-fired while the user was away — **surface the fully drafted body here and record it
-as an outstanding action** rather than letting it drop. This is consistent with the
-skill's no-writes stance: it reports the drafted body; the user files it (`! gh
-issue create …`). See `${CLAUDE_PLUGIN_ROOT}/docs/development-principles.md`
-principle #9.
+If a delegated skill (`triage-issues`, `plan-task`) reports a drafted follow-up
+issue whose create was blocked, **surface the drafted body here and record it as
+an outstanding action** (`${CLAUDE_PLUGIN_ROOT}/docs/development-principles.md`
+principle #9).
 
 ## Writing style
 

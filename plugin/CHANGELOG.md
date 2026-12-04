@@ -7,6 +7,14 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **`triage-issues` keeps its rarely used branches in two reference files, and `triage-issues` and `plan-next-issue` cut restated rules (#1109).** `triage-issues/SKILL.md` was 854 lines and `plan-next-issue/SKILL.md` 663, both over the 500-line limit that `tech-writer` sets for the docs it writes. `triage-issues/SKILL.md` is now 628 lines and `plan-next-issue/SKILL.md` 649.
+  - §0b "Establish the contract" (the 5.x location, near-miss and no-contract branches) and the §0c "Stale duplicate" paragraph moved to `skills/triage-issues/contract-setup.md`. §0 step 1 routes there on its three outcomes that set up the contract, and §0c routes there on the "Both present" outcome. The §4 Safety rows and the §5 summary cite the file. The heading `### 0b` is gone; §0c keeps its number, because other files cite it.
+  - The example `bugTracker` block moved to `skills/triage-issues/bugtracker-example.md`. `triage-issues` §0 step 2 and `plan-next-issue` §0 point at that file.
+  - `triage-issues` §3 no longer restates the qualifier rule of the reference grammar. It takes each reference's relation from the record, and cites step 8 of `issue-triage-analyst` and `issue-refs.mjs`, which keep the rule. The rule now has two copies, in `issue-triage-analyst` and `plan-task`, not three.
+  - The "Legacy set recipes" paragraph of `triage-issues` §3 merged into §0c "Set recipes", and §3 points there. The issue #178 rationale of §0 step 1 and the "Why this matters" rationale of §0c are removed. The §0c instruction not to repeat the scaffold branch's variant-matching nudge stays, as one bullet under "Label keys".
+  - `plan-next-issue` shortens four restated passages: the small-backlog rationale of §1 and the note on the fourth triage trigger each keep their rule in one sentence, the `plan.md` note of §3 keeps its instruction and cites `plan-task` Phase 4 for the reason, and the blocked-create paragraph of the closing summary keeps its instruction and cites principle #9.
+  Behavioral skill/agent change → version bump at release.
+
 ## [6.4.0] - 2026-11-28
 
 - **The step numbers of `docs/release-steps.md` are guarded as a citation surface.** The release skills cite its steps by number. The file now says to add a step at the end and to change every citation when a step is renumbered. A new repo test, `test/release-steps-citations.test.mjs`, run by `commands.validate`, fails when a "shared step N" citation in either skill, or a "step N" citation in the file, names no step. A maintainer page, `wiki/maintainer/release-cycle-rules.md`, also gains a rule: a CHANGELOG sentence that says removed text moved is checked passage by passage. No consumer-facing behavior change → no version bump.
