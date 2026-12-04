@@ -15,6 +15,15 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-04
+
+* **Update**: `process/issue-triage.md`'s Class section adds a paragraph on
+  sibling issues, the same kind of change filed once per plugin tracker: they
+  share one road block, a new option's done-when names every sibling, only
+  this tracker's issues get it here, and a split issue is filed before the
+  option is added. It came from the retro of the triage of #1178 and #1179.
+  Not an ingest; no `raw/` source drove it.
+
 ## 2026-12-03
 
 * **Update**: `maintainer/plugin-authoring.md` adds a section, "Moving a skill
