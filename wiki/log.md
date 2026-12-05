@@ -15,6 +15,12 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-05
+
+* **Update**: `process/issue-triage.md` adds a recipe, "Set road block
+  with the coordinator", for gvt-fleet's `road-block` command. It came from
+  the retro of the triage of #1181. Not an ingest; no `raw/` source drove it.
+
 ## 2026-12-04
 
 * **Update**: `process/issue-triage.md`'s Class section adds a paragraph on
