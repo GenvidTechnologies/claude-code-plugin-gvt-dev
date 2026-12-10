@@ -17,6 +17,7 @@ and follows [semantic versioning](https://semver.org/).
   - The "Legacy set recipes" paragraph of `triage-issues` §3 merged into §0c "Set recipes", and §3 points there. The issue #178 rationale of §0 step 1 and the "Why this matters" rationale of §0c are removed. The §0c instruction not to repeat the scaffold branch's variant-matching nudge stays, as one bullet under "Label keys".
   - `plan-next-issue` shortens four restated passages: the small-backlog rationale of §1 and the note on the fourth triage trigger each keep their rule in one sentence, the `plan.md` note of §3 keeps its instruction and cites `plan-task` Phase 4 for the reason, and the blocked-create paragraph of the closing summary keeps its instruction and cites principle #9.
   Behavioral skill/agent change → version bump at release.
+- **On Windows, a new `SessionStart` hook adds a short form of `docs/claude-code-on-windows.md` to each session.** `hooks/windows-session-context.mjs` adds eleven one-line rules, the ones that fail quietly first (the `python3` stub, `set -e` in the Bash tool, lost backslashes, decoded Unicode escapes), and the full path of the page. On any other platform it prints nothing, so the session gets no added context. The hook exits 0 on any error, so it never stops a session. `hooks/test/windows-session-context.test.mjs` covers both platforms, the size of the context, and the `hooks.json` wiring. New hook → version bump at release.
 
 ## [6.4.0] - 2026-11-28
 

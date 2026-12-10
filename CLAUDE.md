@@ -37,11 +37,12 @@ claude-code-plugin-gvt-dev/
 │   ├── skills/<name>/SKILL.md        # One directory per skill
 │   ├── agents/<name>.md              # Flat .md files (not directories)
 │   ├── hooks/
-│   │   ├── hooks.json                # Hook wiring (PreToolUse on Bash)
+│   │   ├── hooks.json                # Hook wiring (SessionStart; PreToolUse on Bash)
+│   │   ├── windows-session-context.mjs # SessionStart: on Windows only, adds short rules and the path of docs/claude-code-on-windows.md
 │   │   ├── pre-commit-lint.js        # Lints commands.lint before every git commit
 │   │   ├── git-state-guard.mjs       # PreToolUse entry point: denies state-mutating git for gvt-dev:* subagents
 │   │   ├── lib/git-state-guard.mjs   # Pure, unit-tested classifier (dependency injected, testable with a stub parser)
-│   │   └── test/                     # node:test suite for the classifier
+│   │   └── test/                     # node:test suites for the classifier and the Windows session context
 │   ├── docs/
 │   │   ├── development-principles.md # Shared reference imported by skills/agents
 │   │   ├── writing-style.md          # gvt-dev writing style; skills and agents that write text copy its short form
