@@ -20,7 +20,7 @@ Maintainer rules that are not loaded automatically. Read the page before its tri
 - Before trusting a green audit when adding a skill or agent, when writing a line-number citation, or before inserting into or rewording a file under `plugin/`, `wiki/` or `docs/` (run `pointer-baseline.mjs --targets <file>` first) → [`wiki/maintainer/audit-author-time-findings.md`](wiki/maintainer/audit-author-time-findings.md)
 - Before adding audit logic or a content-scanning check, proving a scanner ignores a surface, deciding whether a skill needs an eval harness, or writing a test that contains a path-colon-number string → [`wiki/maintainer/testing-the-audit.md`](wiki/maintainer/testing-the-audit.md)
 - Before writing or changing a test that asserts on running time → [`wiki/maintainer/timing-tests.md`](wiki/maintainer/timing-tests.md)
-- Before starting a multi-issue chain, bumping `plugin.json` `version`, writing or reviewing a CHANGELOG entry or a version bump, or importing audit-core from outside `plugin/` → [`wiki/maintainer/release-cycle-rules.md`](wiki/maintainer/release-cycle-rules.md)
+- Before starting a multi-issue chain, cutting a side branch from another side branch, bumping `plugin.json` `version`, writing or reviewing a CHANGELOG entry or a version bump, or importing audit-core from outside `plugin/` → [`wiki/maintainer/release-cycle-rules.md`](wiki/maintainer/release-cycle-rules.md)
 - Before bumping a leaf pin such as `@genvidtech/audit-core`, or deciding whether a capability belongs upstream → [`wiki/maintainer/leaf-dependency-posture.md`](wiki/maintainer/leaf-dependency-posture.md)
 - Before writing or editing prose under `plugin/` (a skill or agent body, a shipped doc, a CHANGELOG entry) → [`plugin/docs/writing-style.md`](plugin/docs/writing-style.md)
 
@@ -37,15 +37,17 @@ claude-code-plugin-gvt-dev/
 │   ├── skills/<name>/SKILL.md        # One directory per skill
 │   ├── agents/<name>.md              # Flat .md files (not directories)
 │   ├── hooks/
-│   │   ├── hooks.json                # Hook wiring (PreToolUse on Bash)
+│   │   ├── hooks.json                # Hook wiring (SessionStart; PreToolUse on Bash)
+│   │   ├── windows-session-context.mjs # SessionStart: on Windows only, adds short rules and the path of docs/claude-code-on-windows.md
 │   │   ├── pre-commit-lint.js        # Lints commands.lint before every git commit
 │   │   ├── git-state-guard.mjs       # PreToolUse entry point: denies state-mutating git for gvt-dev:* subagents
 │   │   ├── lib/git-state-guard.mjs   # Pure, unit-tested classifier (dependency injected, testable with a stub parser)
-│   │   └── test/                     # node:test suite for the classifier
+│   │   └── test/                     # node:test suites for the classifier and the Windows session context
 │   ├── docs/
 │   │   ├── development-principles.md # Shared reference imported by skills/agents
 │   │   ├── writing-style.md          # gvt-dev writing style; skills and agents that write text copy its short form
 │   │   ├── release-steps.md          # Release steps shared by release-plugin and release-npm-package, cited by number
+│   │   ├── claude-code-on-windows.md # Traps of running Claude Code natively on Windows (Git Bash and PowerShell tools)
 │   │   └── decision-record.template.md # MADR-lite ADR template; tech-writer scaffolds it into a consuming repo
 │   └── skeleton/                     # Pristine placeholder files greenfield --fix writes (source of truth for the scaffold)
 ├── .gvt-agent.json                # This repo's own contract config (dogfood — makes genvid skills work here)
