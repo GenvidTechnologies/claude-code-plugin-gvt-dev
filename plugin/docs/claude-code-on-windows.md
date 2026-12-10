@@ -4,6 +4,8 @@ This page lists traps of running Claude Code natively on Windows. It covers the 
 
 Many of these traps fail quietly: the command exits 0 and the file or the state is wrong. After a scripted edit, verify that the edit landed. Grep the changed text, or read `git diff`. Do not trust the exit status alone.
 
+On Windows, the `gvt-dev` plugin's `SessionStart` hook, `hooks/windows-session-context.mjs`, adds a short form of this page to each session: about ten one-line rules and the path of this page. On other platforms the hook adds nothing.
+
 ## The two shells
 
 Two shells are available. Do not mix their syntax.
