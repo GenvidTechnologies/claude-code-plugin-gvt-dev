@@ -66,7 +66,8 @@ test('wiki-default: every production resolveDocsRoot caller passes the resolved 
   );
   const calls = [];
   for (const file of files) {
-    const src = readFileSync(file, 'utf8');
+    // A checkout with core.autocrlf=true has CRLF line ends; match LF text.
+    const src = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     for (const m of src.matchAll(/resolveDocsRoot\(([^;]*);/g)) {
       const before = src.slice(Math.max(0, m.index - 16), m.index);
       if (before.endsWith('function ')) continue;
@@ -81,7 +82,7 @@ test('wiki-default: every production resolveDocsRoot caller passes the resolved 
     assert.match(c.args, /effectiveWikiDir\(/, `${c.file}: resolveDocsRoot(${c.args}`);
   }
   // The scanners take the resolved root and index from audit-main's hygieneOpts.
-  const main = readFileSync(join(scriptsDir, 'audit-main.mjs'), 'utf8');
+  const main = readFileSync(join(scriptsDir, 'audit-main.mjs'), 'utf8').replace(/\r\n/g, '\n');
   const opts = main.slice(main.indexOf('const hygieneOpts = {'));
   assert.match(opts.slice(0, opts.indexOf('};')), /\n\s+docsRoot,\n\s+docsIndex,\n/);
 });

@@ -51,6 +51,8 @@ The two disagree on flags. GNU tar needs `--force-local` to stop reading the `C:
 
 Python's `Path.write_text` turns `\n` into `\r\n` on Windows. In a checksum file this is fatal: `sha256sum -c` reads the carriage return as part of the file name and cannot verify the file. Write any file that a tool parses with an explicit `newline="\n"`.
 
+Reading has the reverse trap. With `core.autocrlf=true`, the default of Git for Windows, git checks text files out with CRLF line ends. Code that reads a source file and splits it on `'\n'` keeps a `\r` at the end of each line, and a regex that expects `\n` between two lines does not match. A test that parses source text then fails on Windows and passes on Linux CI. Normalize after the read: `readFileSync(f, 'utf8').replace(/\r\n/g, '\n')`, or split on `/\r?\n/`.
+
 ## Shell layers eat one level of backslashes
 
 A heredoc sent through the Bash tool loses one level of backslash escaping. Quoting the delimiter does not prevent it: `<<'EOF'` behaves like `<<EOF`. This is not POSIX behavior.

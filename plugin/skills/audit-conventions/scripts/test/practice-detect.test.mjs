@@ -327,7 +327,8 @@ test('detectWikiAdoption: a directory at wiki/schema.md falls through to a real 
 });
 
 test('practice-detect.mjs imports only node:path, ./expect-prefer.mjs, ./candidate-resolution.mjs, ./path-overrides.mjs and the audit-core presence probes (no maintain-wiki import)', () => {
-  const src = readFileSync(fileURLToPath(new URL('../lib/practice-detect.mjs', import.meta.url)), 'utf8');
+  // A checkout with core.autocrlf=true has CRLF line ends; parse LF text.
+  const src = readFileSync(fileURLToPath(new URL('../lib/practice-detect.mjs', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
   const specs = src.split('\n').filter((l) => l.startsWith('import ')).map((l) => l.slice(l.lastIndexOf(' from ') + 7, -2));
   assert.deepEqual(specs, ['node:path', '#audit-core', './expect-prefer.mjs', './candidate-resolution.mjs', './path-overrides.mjs']);
   const core = src.split('\n').filter((l) => l.startsWith('import ') && l.endsWith(" from '#audit-core';"));

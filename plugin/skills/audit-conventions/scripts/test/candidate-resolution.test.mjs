@@ -232,7 +232,8 @@ test('rendering: a described last candidate holding the wrong kind is not the al
 // ---- Import pin ------------------------------------------------------------
 
 test('candidate-resolution.mjs imports only node:path and the audit-core probePath', () => {
-  const src = readFileSync(fileURLToPath(new URL('../lib/candidate-resolution.mjs', import.meta.url)), 'utf8');
+  // A checkout with core.autocrlf=true has CRLF line ends; parse LF text.
+  const src = readFileSync(fileURLToPath(new URL('../lib/candidate-resolution.mjs', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
   const imports = src.split('\n').filter((l) => l.startsWith('import '));
   const specs = imports.map((l) => l.slice(l.lastIndexOf(' from ') + 7, -2));
   assert.deepEqual(specs, ['node:path', '#audit-core']);
