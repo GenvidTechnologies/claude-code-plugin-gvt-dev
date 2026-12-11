@@ -216,7 +216,8 @@ step 2 (release from the worktree), work on the branch that the project's proces
    ```
 
 4. **Commit** both files together with the subject `release: vX.Y.Z`. Show the
-   diff and confirm first.
+   diff and confirm first. In case A of shared step 2, the side pull request
+   shows the diff, and the user's merge of it is the confirmation.
 5. **Check the subject before pushing** (shared step 6): `git log -1 --format=%s`
    must print exactly `release: vX.Y.Z`.
 
