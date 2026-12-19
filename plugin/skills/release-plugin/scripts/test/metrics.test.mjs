@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  backlogMetrics, changeMix, classify, collectPins, compareHeadlines, countLines, countWords,
+  backlogMetrics, changeMix, RETRO_PATTERN, classify, collectPins, compareHeadlines, countLines, countWords,
   estimateTokens, headline, lastActivity, lineSimilarity, median, nearDuplicates, parseDescription,
   pinChanges, pluginReferences, proseCodeMetrics, renderMarkdown, weightMetrics, wordDiffCounts,
 } from '../lib/metrics.mjs';
@@ -38,6 +38,7 @@ test('parseDescription reads plain, quoted, continued and block descriptions', (
   assert.equal(parseDescription('---\ndescription: First line\n  second line\nmetadata:\n  x: 1\n---\n'), 'First line second line');
   assert.equal(parseDescription('---\ndescription: >-\n  Folded one\n  folded two\nmodel: x\n---\n'), 'Folded one folded two');
   assert.equal(parseDescription('---\r\ndescription: |\r\n  a\r\n  b\r\n---\r\n'), 'a\nb');
+  assert.equal(parseDescription(String.fromCharCode(0xfeff) + '---\ndescription: With a BOM.\n---\n'), 'With a BOM.');
   assert.equal(parseDescription('no frontmatter'), null);
   assert.equal(parseDescription('---\nname: a\n---\n'), null);
 });
@@ -235,4 +236,11 @@ test('renderMarkdown prints a section per metric and the unmeasured fields', () 
     assert.ok(md.includes(h), h);
   }
   assert.match(md, /\| Skill words \| n\/a \| 10 \| n\/a \|/);
+});
+
+test('RETRO_PATTERN matches a retro marker in either word order', () => {
+  for (const t of ['Found in the retro of #455.', 'Filed from a `/gvt-dev:run-retro`.', "A worker's retro filed a follow-up issue", 'Found by `/gvt-dev:run-retro` on the #203 session.']) {
+    assert.match(t, RETRO_PATTERN, t);
+  }
+  for (const t of ['`run-retro` looks back at one session.', 'Fixes the retro skill']) assert.doesNotMatch(t, RETRO_PATTERN, t);
 });

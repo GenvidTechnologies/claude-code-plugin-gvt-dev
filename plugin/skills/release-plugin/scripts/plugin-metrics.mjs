@@ -159,6 +159,9 @@ function runSessionStart(pluginDir, files) {
         const j = JSON.parse(output);
         if (typeof j?.hookSpecificOutput?.additionalContext === 'string') output = j.hookSpecificOutput.additionalContext;
       } catch { /* plain text output is added to the context as is */ }
+      // A hook can print its own path. The temporary checkout's path differs
+      // by machine, so it is measured as the placeholder it stands for.
+      for (const p of [pluginDir, root, pluginDir.split(path.sep).join('\\')]) output = output.split(p).join('${CLAUDE_PLUGIN_ROOT}');
       const error = r.error ? r.error.message : r.status !== 0 ? `exit ${r.status}: ${(r.stderr || '').trim().slice(0, 200)}` : undefined;
       out.push({ command: h.command, output, ...(error ? { error } : {}) });
     }
@@ -187,7 +190,7 @@ function snapshot(repo, ref, tmp, opts) {
 
 function originRepo(repo) {
   try {
-    const url = git(repo, ['remote', 'get-url', 'origin']).trim();
+    const url = git(repo, ['remote', 'get-url', 'origin'], { stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     const m = url.match(/github\.com[:/]([^/]+\/[^/.]+?)(\.git)?$/);
     return m ? m[1] : null;
   } catch {
@@ -195,13 +198,16 @@ function originRepo(repo) {
   }
 }
 
-function gh(args, input) {
+function ghCli(args, input) {
   return execFileSync('gh', args, { maxBuffer: 1 << 30, encoding: 'utf8', input });
 }
 
 // Every issue of the repository, with comments and activity events for the
 // issues open at `end`, which are the only ones whose last activity is used.
-function fetchIssues(repo, end) {
+// The last 50 comments and events are read. For a past `end`, an issue with
+// more than 50 later ones loses its earlier activity, and its idle time is
+// overstated. `gh` is injected for the tests.
+export function fetchIssues(repo, end, gh = ghCli) {
   const issues = JSON.parse(gh(['issue', 'list', '--repo', repo, '--state', 'all', '-L', '100000',
     '--json', 'number,title,body,state,createdAt,closedAt']));
   const [owner, name] = repo.split('/');
@@ -245,10 +251,16 @@ export function run(o) {
 
     const siblings = o.siblings.map((d) => {
       const abs = path.resolve(d);
+      const rel = path.relative(repo, abs);
+      if (!rel || (!rel.startsWith('..') && !path.isAbsolute(rel))) throw new Error(`--sibling ${d} is inside the measured repository`);
       const root = findPluginRoot(walk(abs));
       if (root == null) throw new Error(`no .claude-plugin/plugin.json under ${d}`);
       const files = readTree(abs, root);
-      return { name: readJson(files, '.claude-plugin/plugin.json')?.name || path.basename(abs), files };
+      let commit = null;
+      try {
+        commit = git(abs, ['rev-parse', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      } catch { /* not a git checkout: the files are measured as they are */ }
+      return { name: readJson(files, '.claude-plugin/plugin.json')?.name || path.basename(abs), commit, files };
     });
     const names = (o.pluginNames || [...new Set([...siblings.map((s) => s.name), ...DEFAULT_PLUGINS])])
       .filter((n) => n !== cur.name);
@@ -293,6 +305,7 @@ export function run(o) {
       coupling: {
         references: pluginReferences(cur.files, names),
         nearDuplicates: nearDup,
+        siblings: siblings.map((s) => ({ name: s.name, commit: s.commit })),
         threshold: o.similarity,
         pinChanges: prev ? pinChanges(prev.pins, cur.pins) : null,
         pins: cur.pins,

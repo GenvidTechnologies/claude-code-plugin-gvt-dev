@@ -66,7 +66,7 @@ export const CODE_KINDS = ['script', 'hook', 'test'];
 // null. Handles a plain or quoted scalar, a plain scalar continued on
 // indented lines, and a folded or literal block (`>`, `>-`, `|`, `|-`).
 export function parseDescription(text) {
-  const s = String(text).replace(/\r\n/g, '\n');
+  const s = String(text).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const fm = s.match(/^---\n([\s\S]*?)\n---(\n|$)/);
   if (!fm) return null;
   const lines = fm[1].split('\n');
@@ -184,8 +184,6 @@ export function wordDiffCounts(diff, keep = () => true) {
 }
 
 // ---------------------------------------------------------------- metric 3
-
-export const KINDS = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'];
 
 // Counts the entries of one version's CHANGELOG section by kind heading.
 // An entry is a top-level `- ` bullet. An entry under no `###` heading is
@@ -377,10 +375,11 @@ export function isOpenAt(issue, at) {
   return Date.parse(issue.createdAt) <= t && (!issue.closedAt || Date.parse(issue.closedAt) > t);
 }
 
-// The default retro marker matches the lines retro-filed issues carry today
-// ("Found in the retro of #N", "Filed from a /gvt-dev:run-retro", "Found by
-// `/gvt-dev:run-retro`"). It is a text match, so the share is an estimate.
-export const RETRO_PATTERN = /\b(found|filed)\b[^\n]{0,40}\b(run-retro|retro)\b/i;
+// The default retro marker matches the lines retro-filed issues carry today,
+// in either word order ("Found in the retro of #N", "Filed from a
+// /gvt-dev:run-retro", "A worker's retro filed a follow-up issue"). It is a
+// text match, so the share is an estimate.
+export const RETRO_PATTERN = /\b(found|filed)\b[^\n]{0,40}\bretro\b|\bretro\b[^\n]{0,40}\b(found|filed)\b/i;
 
 // issues: every issue of the repository (not pull requests), with comments
 // and timeline for those open at `end`. The window is (start, end].
@@ -517,7 +516,8 @@ export function renderMarkdown(r) {
   if (c.nearDuplicates == null) out.push('Near-duplicates: no sibling plugin given.');
   else if (!c.nearDuplicates.length) out.push(`Near-duplicates: none at similarity ${c.threshold} or more.`);
   else {
-    out.push(`Near-duplicate files (line similarity ${c.threshold} or more):`);
+    const against = (c.siblings || []).map((x) => `${x.name}${x.commit ? ` at ${x.commit.slice(0, 12)}` : ''}`).join(', ');
+    out.push(`Near-duplicate files (line similarity ${c.threshold} or more${against ? `, against ${against}` : ''}):`);
     out.push('');
     out.push(table(['File', 'Sibling file', 'Similarity', 'Lines'],
       c.nearDuplicates.map((p) => [`\`${p.path}\``, `${p.sibling}: \`${p.siblingPath}\``, p.similarity, p.lines])));
