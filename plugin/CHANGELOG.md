@@ -7,6 +7,8 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- **`release-plugin` records the metrics of each release as the GitHub release of its tag (#1196).** A new shared step 8 in `docs/release-steps.md` runs `plugin-metrics.mjs` on the pushed tag, with a shallow clone of each other plugin of the marketplace catalog as a sibling, and creates the GitHub release of the tag with `gh release create --verify-tag`. The Markdown output is the release notes and the JSON is attached, so the releases of the repository hold the history of the metrics, each with its difference from the previous release. The step says that an npm package release records no metrics, so `release-npm-package` skips it. `release-plugin` runs it as Phase 5 step 5, after the marketplace push, so a failure in it undoes nothing; the `/plugin update` hand-off is now step 6. Behavioral skill change → version bump at release.
+
 - **A new script, `skills/release-plugin/scripts/plugin-metrics.mjs`, computes the release metrics of a plugin at a git tag (#1196).** Up to now the numbers took a one-off investigation, so no release could say whether it made the workflow lighter or heavier. The script prints Markdown, or JSON with `--json`, and `--out-dir` writes both. It compares each headline number with the previous `vX.Y.Z` tag. It reads the tag through a temporary index, so the checkout is not touched.
   - Metric 1, weight: words and estimated tokens (characters / 4) per skill, skill reference file, agent, `CONVENTIONS.md` and `docs/` file, and the largest components. The always-loaded cost: the summed `description` fields, and the output of each SessionStart hook. The hooks run on the current platform, so the gvt-dev hook adds nothing on Linux or macOS. A plugin path in the output is measured as `${CLAUDE_PLUGIN_ROOT}`, so the number does not depend on the machine.
   - Metric 2, prose versus code: prose words against lines of scripts, hooks and tests, and the words added and removed since the previous tag.
@@ -14,7 +16,7 @@ and follows [semantic versioning](https://semver.org/).
   - Metric 4, coupling: mentions of the other gvt plugins in shipped text, files with a line similarity of 0.8 or more to a file of a sibling plugin checkout (`--sibling`, whose commit the output records), and changed pins (`package.json` dependencies and MCP servers). On v6.5.0 with a gvt-wiki checkout it reports the three files of the git-state guard.
   - Metric 5, backlog: issues opened and closed since the previous tag, the share that a retro filed (a text match on lines such as "Found in the retro of", so an estimate), and the age and idle time of the issues open at the tag. Idle time counts from the last comment, cross-reference or linked pull request. A triage label edit and a `Triage verification note` comment do not count.
 
-  `skills/release-plugin/scripts/test/` holds its tests, which `commands.validate` and `commands.test` run. One test runs the script on v6.5.0 and on v2.0.1, before the plugin moved to `plugin/`. The release steps do not run the script yet. No consumer-facing behavior change → no version bump.
+  `skills/release-plugin/scripts/test/` holds its tests, which `commands.validate` and `commands.test` run. One test runs the script on v6.5.0 and on v2.0.1, before the plugin moved to `plugin/`. No consumer-facing behavior change → no version bump.
 
 ## [6.5.0] - 2026-12-10
 
