@@ -7,6 +7,10 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Shared step 2 of `docs/release-steps.md` says how to wait for the merge of a side pull request in case A.** It names `gh event listen` on the pull request's state change, the units that its `--timeout` accepts (seconds, minutes or hours, with no day unit), and the 24-hour expiry of its subscription. In the v6.6.0 release, a listener started with `--timeout 7d` exited 1 at once. Behavioral change to a shipped doc → version bump at release.
+
 ## [6.6.0] - 2026-12-19
 
 ### Added
