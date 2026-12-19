@@ -37,6 +37,7 @@ const BLOCKS = [
       'plugin/skills/reconcile-mcp-pin/SKILL.md',
       'plugin/skills/split-branch/SKILL.md',
       'plugin/skills/build-probe/SKILL.md',
+      'plugin/skills/review-pipeline/SKILL.md',
     ],
   },
 ];

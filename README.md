@@ -51,6 +51,7 @@ For a greenfield repo or a legacy setup migrating from the old template-rendered
 | `migrate-cordova-ci` | Migrate a Cordova plugin's CI from CircleCI to GitHub Actions |
 | `audit-conventions` | Validate / migrate against the convention contract |
 | `build-probe` | Build a throwaway probe to answer one checkable question, then promote or discard |
+| `review-pipeline` | Read-only review of the development pipeline and tools — safety, freshness, efficiency, tooling quality |
 
 **Agents** (dispatched via `subagent_type: "gvt-dev:<name>"`):
 
