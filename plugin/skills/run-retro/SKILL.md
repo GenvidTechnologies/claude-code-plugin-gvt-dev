@@ -35,7 +35,7 @@ Review the conversation and identify:
 - **Skills:** each skill that ran, through the Skill tool or a slash command, with the number of runs.
 - **Agents:** each agent that a dispatch started, by its `subagent_type`, with the number of dispatches.
 - **`plan-task` phases:** when `plan-task` ran, each of Phase 0, Phase 1, Phase 2, Phase 3, Phase 4 and Execution, as ran or skipped. For a skipped phase, give the reason the session gave, for example a plan that the issue already carried. When `plan-task` did not run, write "plan-task did not run".
-- **User approvals and questions:** the number of turns in which the user approved a proposal, a checkpoint or a pull request, and the number of questions put to the user (an `AskUserQuestion` call, or a question that ended a turn).
+- **User approvals and questions:** the number of turns in which the user typed an approval of a proposal, a checkpoint or a pull request, and, as a separate count, the merges of pull requests that the session saw through a poll or a message from another session, where the process treats the merge as the approval. Give both counts, and name the pull requests that merged. Also give the number of questions put to the user (an `AskUserQuestion` call, or a question that ended a turn).
 - **Subagent tokens and wall-clock time:** the sum of `subagent_tokens` and of `duration_ms` over the agent completion notices that carry a usage block, and the number of dispatches that carried none.
 
 Write "not available" for each value that the session cannot give, with the reason: for example, the conversation was summarized, so the calls before the summary are not visible, or a notice carried no usage block. Never estimate a missing value. A count that covers only part of the session says which part.
@@ -135,7 +135,7 @@ If the repo maintains a wiki (a schema doc resolves: `paths['docs/wiki-schema.md
 | Skills | <name> ×<runs>, … |
 | Agents | <subagent_type> ×<dispatches>, … |
 | plan-task phases | Phase 0 ran, Phase 1 skipped (<reason>), … — or "plan-task did not run" |
-| User approvals | <count> |
+| User approvals | <typed count> typed; <count> pull request merges seen (#<n>, …) |
 | Questions to the user | <count> |
 | Subagent tokens | <sum>, from <n> of <m> dispatches |
 | Subagent wall-clock time | <sum of duration_ms, in minutes>, from <n> of <m> dispatches |
