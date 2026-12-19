@@ -7,6 +7,8 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [6.6.0] - 2026-12-19
+
 ### Added
 
 - **A new script, `skills/release-plugin/scripts/plugin-metrics.mjs`, computes the release metrics of a plugin at a git tag (#1196).** Up to now the numbers took a one-off investigation, so no release could say whether it made the workflow lighter or heavier. The script prints Markdown, or JSON with `--json`, and `--out-dir` writes both. It compares each headline number with the previous `vX.Y.Z` tag. It reads the tag through a temporary index, so the checkout is not touched.
