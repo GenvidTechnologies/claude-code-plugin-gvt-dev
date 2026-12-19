@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-19
+
+* **Creation**: `process/pipeline-review.md` documents the regular review of
+  this repo's development pipeline and tools with `/gvt-dev:review-pipeline`:
+  its areas and checks, this repo's configuration, and the cadence (each
+  iteration close, and before a release); listed in `process/index.md`.
+  Source: #1197. Not an ingest; no `raw/` source drove it.
+
 ## 2026-12-05
 
 * **Update**: `process/issue-triage.md` adds a recipe, "Set road block
