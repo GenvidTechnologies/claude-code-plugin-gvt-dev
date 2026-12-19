@@ -32,7 +32,7 @@ The project's process takes precedence over this skill. In case A:
 
 1. Skip the checkout below. Classify the release state from `origin/<default>` after the fetch. The state `local-stale-ff` (step 4) does not apply, because the worktree's branch is not the default branch.
 2. Make the release commit of Phase 3 on the branch that the project's process names, usually a side branch cut from the integration branch. Run any extra validation that the process names for that commit.
-3. Push that branch, open its pull request, and wait for its merge, as the process says.
+3. Push that branch, open its pull request, and wait for its merge, as the process says. To wait without polling, run `gh event listen --resource <pull-request-url> --event com.github.pull_request.state.changed.v1` in the background, then read the pull request's state with `gh pr view`. `--timeout` takes seconds, minutes or hours (`30m`, `24h`), not days: `7d` exits 1 at once. A subscription expires after 24 hours, so start the listener again when the pull request is still open.
 4. Phase 5 step 1 is the merge of the final pull request into the default branch. Follow the process for who merges it.
 5. After that merge, fetch again (`git fetch origin --tags`), so that the squash commit is local.
 6. Read the squash commit of the final pull request: `gh pr view <final-pr> --json mergeCommit --jq .mergeCommit.oid`. For a pull request that has not merged, the command prints an empty line and exits 0. Do not tag until it prints a SHA.
