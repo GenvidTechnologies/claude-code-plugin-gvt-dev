@@ -7,10 +7,6 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
-
-- **Shared step 2 of `docs/release-steps.md` says how to wait for the merge of a side pull request in case A.** It names `gh event listen` on the pull request's state change, the units that its `--timeout` accepts (seconds, minutes or hours, with no day unit), and the 24-hour expiry of its subscription. In the v6.6.0 release, a listener started with `--timeout 7d` exited 1 at once. Behavioral change to a shipped doc → version bump at release.
-
 ## [6.6.0] - 2026-12-19
 
 ### Added
@@ -35,6 +31,8 @@ and follows [semantic versioning](https://semver.org/).
 ### Changed
 
 - **The CHANGELOG puts every entry under a kind heading again (#1196).** From 4.27.0 to 6.5.0, entries were under no `### Added`, `### Changed` or `### Fixed` heading, so the change mix of a release could only be estimated by keyword. A rule in `wiki/maintainer/release-cycle-rules.md` now puts each entry under one of the six kinds of Keep a Changelog 1.1.0. A guard or a workaround, for which Keep a Changelog has no kind, goes under the kind of its effect, and its bold lead opens with `Guard:`. Metric 3 of the release metrics counts the entries per heading, and counts the `Guard:` entries too. The entries of shipped releases are not moved. No consumer-facing behavior change → no version bump.
+
+- **Shared step 2 of `docs/release-steps.md` says how to wait for the merge of a side pull request in case A.** It names `gh event listen` on the pull request's state change, the units that its `--timeout` accepts (seconds, minutes or hours, with no day unit), and the 24-hour expiry of its subscription. In the v6.6.0 release, a listener started with `--timeout 7d` exited 1 at once. Change to a shipped doc, released in this version.
 
 ## [6.5.0] - 2026-12-10
 
