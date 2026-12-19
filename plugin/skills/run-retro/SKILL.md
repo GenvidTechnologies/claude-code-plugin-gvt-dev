@@ -30,6 +30,16 @@ Review the conversation and identify:
 - **Missing documentation** — information that would have shortened the session
 - **Workflow gaps** — manual steps that could be automated (skills, hooks, scripts)
 
+**Record how the skills were used in the session (usage metric).** This is metric 6 of the gvt-dev release metrics: the release metrics describe the plugin at rest, and only the session shows how it was used. Read each value from the session, not from memory of what usually happens:
+
+- **Skills:** each skill that ran, through the Skill tool or a slash command, with the number of runs.
+- **Agents:** each agent that a dispatch started, by its `subagent_type`, with the number of dispatches.
+- **`plan-task` phases:** when `plan-task` ran, each of Phase 0, Phase 1, Phase 2, Phase 3, Phase 4 and Execution, as ran or skipped. For a skipped phase, give the reason the session gave, for example a plan that the issue already carried. When `plan-task` did not run, write "plan-task did not run".
+- **User approvals and questions:** the number of turns in which the user typed an approval of a proposal, a checkpoint or a pull request, and, as a separate count, the merges of pull requests that the session saw through a poll or a message from another session, where the process treats the merge as the approval. Give both counts, and name the pull requests that merged. Also give the number of questions put to the user (an `AskUserQuestion` call, or a question that ended a turn).
+- **Subagent tokens and wall-clock time:** the sum of `subagent_tokens` and of `duration_ms` over the agent completion notices that carry a usage block, and the number of dispatches that carried none.
+
+Write "not available" for each value that the session cannot give, with the reason: for example, the conversation was summarized, so the calls before the summary are not visible, or a notice carried no usage block. Never estimate a missing value. A count that covers only part of the session says which part.
+
 **In the plugin repo, verify every finding against source before proposing it.** The skills and agents you just exercised ran from the **installed cache** (`~/.claude/plugins/cache/…/<version>/`), which lags `plugin/` between releases — so friction you observed may already be fixed. Before writing up any skill/agent finding, read the **working-tree** `plugin/skills/<name>/SKILL.md` or `plugin/agents/<name>.md` — not the text you were invoked with — and drop the finding if source already addresses it. Compare `plugin/.claude-plugin/plugin.json`'s `version` against the newest release tag (`git tag -l 'v*' | sort -V | tail -1`) to gauge whether a gap is even possible: equal means cache and source agree; ahead means every observation is suspect. The comparison only says whether a gap is possible. To settle it, diff the cached copy of each skill, agent or shared doc that the session used against the working tree, for example `diff -r <cache>/skills/<name> plugin/skills/<name>`. Identical files mean the observation holds for source. **When a finding survives the check, record the source version it was verified against** (the commit sha and the `plugin.json` `version`), so a later reader can tell a stale proposal from a live one. Do not add a release state such as "unreleased" or a branch name such as "the integration branch": both go stale when the release ships, and triage then corrects the issue body. When that commit is not an ancestor of the default branch (`git merge-base --is-ancestor <sha> origin/<default-branch>` exits 1), the finding waits for the issue whose change holds the commit: write that wait as a `Blocked by` line, as the paragraph on waits in §3 says. Cite a decision record that the commit adds by its title as well as its number, because the record can be renumbered before it reaches the default branch.
 
 The stakes exceed a wasted cycle: source may have been rewritten into wording *stricter* than your finding proposes, so adopting it verbatim would be a **regression**, not a no-op — and a retro-authored issue carries retro authority into triage and planning. (Sibling to the plugin-repo note in §2: that one scopes *which files* a plugin-repo retro edits; this one gates *whether a finding is real* before it's written up. Both are plugin-repo-conditional — a consuming-repo retro is unaffected, since there the plugin genuinely is an upstream dependency.)
@@ -117,7 +127,22 @@ If the repo maintains a wiki (a schema doc resolves: `paths['docs/wiki-schema.md
 
 ### Genvid plugin
 - Specific file in the plugin to change, with the rationale
+
+## Session usage
+
+| Field | Value |
+|---|---|
+| Skills | <name> ×<runs>, … |
+| Agents | <subagent_type> ×<dispatches>, … |
+| plan-task phases | Phase 0 ran, Phase 1 skipped (<reason>), … — or "plan-task did not run" |
+| User approvals | <typed count> typed; <count> pull request merges seen (#<n>, …) |
+| Questions to the user | <count> |
+| Subagent tokens | <sum>, from <n> of <m> dispatches |
+| Subagent wall-clock time | <sum of duration_ms, in minutes>, from <n> of <m> dispatches |
+| Not available | <field>: <reason>; … — or "none" |
 ```
+
+When the approved proposals land through a pull request, copy the "Session usage" table into its body, so the tracker keeps the history of the metric.
 
 ## 5. Implementation
 

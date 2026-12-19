@@ -17,6 +17,13 @@ the full maintenance schema.
 
 ## 2026-12-19
 
+* **Creation**: `maintainer/release-metrics.md` documents the six metrics of
+  #1196: how `plugin-metrics.mjs` computes metrics 1 to 5 from a tag, how
+  `run-retro` records metric 6, and where the history of each is kept.
+* **Update**: `maintainer/release-cycle-rules.md` adds a rule that puts every
+  CHANGELOG entry under a kind heading, and says how a guard or a workaround
+  is filed. Not an ingest; no `raw/` source drove either change.
+
 * **Update**: `maintainer/testing-the-audit.md` adds a rule: audit code that
   imports another skill's module loads it at run time and skips its check
   when the module is absent, because the wiring tests' fixture plugin copies
