@@ -29,7 +29,7 @@ metadata:
       - command: git
         reason: Reads remote state, creates the release commit and annotated tag, and pushes the branch and tag to origin
       - command: gh
-        reason: Reads the live marketplace.json from the catalog repo, checks CI status on the release commit, and clones the marketplace repo to bump the ref
+        reason: Reads the live marketplace.json from the catalog repo, checks CI status on the release commit, clones the marketplace repo to bump the ref, reads the backlog for the release metrics, and creates the GitHub release that records them
 ---
 
 # Release a marketplace plugin
@@ -291,7 +291,13 @@ follow "Rollback" in [`recovery.md`](recovery.md).
    git -C <tmp> push
    ```
 
-5. **🔴 Hand off `/plugin update` (human only).** `/plugin update` is a Claude
+5. **Record the release metrics** (shared step 8). Clone the other plugins of
+   the catalog that step 4 read as siblings, run `plugin-metrics.mjs` on the
+   tag, and create the GitHub release of the tag with its output. Confirm before
+   `gh release create`, as before each push. The step runs after the
+   marketplace push, so a failure in it leaves consumers on the new version and
+   undoes nothing.
+6. **🔴 Hand off `/plugin update` (human only).** `/plugin update` is a Claude
    Code slash command, **not a shell command** — a skill cannot run it. Tell the
    user to run, in their Claude Code session:
 

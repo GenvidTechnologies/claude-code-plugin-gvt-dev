@@ -102,3 +102,29 @@ A red default branch is a stop sign; absence of CI is not.
   Require every concluded run to be `success`, `neutral` or `skipped`. Treat "no checks reported" as a pass with a warning, not as a failure.
 
 **Tag only after the release commit's checks are green.**
+
+## 8. Record the release metrics (plugin releases only)
+
+A plugin release records the metrics of its tag. The script `skills/release-plugin/scripts/plugin-metrics.mjs` of the gvt-dev plugin measures a Claude Code plugin: its skills, agents, hooks, CHANGELOG, coupling to the other plugins of the catalog, and backlog. An npm package release records no metrics, because a package has no skills, agents or hooks to measure, so `release-npm-package` skips this step.
+
+Run it after the tag is pushed, because it measures the tag:
+
+1. Clone each other plugin of the marketplace catalog shallowly at its pinned `source.ref`, into the session's scratch directory: `git clone --depth 1 --branch <ref> <url> <scratch>/<name>`. Each clone is a `--sibling` of the near-duplicate check.
+2. Run the script from the repository root, with each clone as a sibling:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/skills/release-plugin/scripts/plugin-metrics.mjs" vX.Y.Z \
+     --sibling <scratch>/<name> --out-dir <scratch>/metrics
+   ```
+
+   It compares each headline number with the previous `vX.Y.Z` tag, so the record holds the difference from the previous release. It needs `gh` for the backlog. Read the "Not measured" section of its output, and report each line of it to the user.
+3. Record the output as the GitHub release of the tag, with the Markdown as its notes and the JSON attached:
+
+   ```bash
+   gh release create vX.Y.Z --verify-tag --title vX.Y.Z \
+     --notes-file <scratch>/metrics/vX.Y.Z.md <scratch>/metrics/vX.Y.Z.json
+   ```
+
+   The releases of the repository are the history of its metrics. `--verify-tag` stops when the tag is not on `origin`. The release changes nothing that a consumer installs, because the catalog pins the tag.
+
+A failure in this step does not undo the release: report it, and run the step again once its cause is fixed. When the GitHub release of the tag already exists, replace its record with `gh release edit vX.Y.Z --notes-file <file>` and `gh release upload vX.Y.Z <json> --clobber`.
