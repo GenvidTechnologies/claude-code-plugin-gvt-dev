@@ -32,7 +32,7 @@ This index is also the documentation index of this repository: `.gvt-agent.json`
 
 ## Process
 
-- [Process](process/index.md) — How this repo runs its own working process: the issue-tracking rules its maintainers follow.
+- [Process](process/index.md) — How this repo runs its own working process: the issue-tracking rules its maintainers follow, and the regular review of its development pipeline.
 
 ## Maintainer notes
 

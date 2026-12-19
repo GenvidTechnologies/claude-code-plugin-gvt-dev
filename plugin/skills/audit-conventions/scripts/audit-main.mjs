@@ -53,6 +53,7 @@ import { renderSummary, hygieneScanSummary } from './lib/summary.mjs';
 import { PILLARS, parsePillars } from './lib/pillars.mjs';
 import { detectWikiAdoption } from './lib/practice-detect.mjs';
 import { formatPracticeCoverage } from './lib/pillar-report.mjs';
+import { pipelineReviewConfigFindings } from './lib/pipeline-review-config.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = resolve(SCRIPT_DIR, '..', '..', '..'); // <plugin>/skills/audit-conventions/scripts -> <plugin>
@@ -167,6 +168,10 @@ async function main() {
   // A document left at the 5.x `docs/` location the wiki default replaced
   // would otherwise go unread without a word (lib/legacy-locations.mjs).
   findings.push(...legacyLocationFindings(await legacyLocations(REPO_ROOT, repoConfig, fileEntries)));
+
+  // The review-pipeline skill's optional block, checked with that skill's own
+  // validator (lib/pipeline-review-config.mjs).
+  findings.push(...(await pipelineReviewConfigFindings(repoConfig)));
 
   const hostDrift = await evaluateHostDrift(configFilename);
   if (hostDrift) findings.push(hostDrift);
