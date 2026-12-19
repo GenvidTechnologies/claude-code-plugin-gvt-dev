@@ -17,6 +17,12 @@ the full maintenance schema.
 
 ## 2026-12-19
 
+* **Update**: `maintainer/testing-the-audit.md` adds a rule: audit code that
+  imports another skill's module loads it at run time and skips its check
+  when the module is absent, because the wiring tests' fixture plugin copies
+  only the `audit-conventions` scripts. It came from the retro of #1197. Not
+  an ingest; no `raw/` source drove it.
+
 * **Creation**: `process/pipeline-review.md` documents the regular review of
   this repo's development pipeline and tools with `/gvt-dev:review-pipeline`:
   its areas and checks, this repo's configuration, and the cadence (each

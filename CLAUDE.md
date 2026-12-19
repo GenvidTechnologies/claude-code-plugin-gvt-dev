@@ -144,6 +144,7 @@ See [`CONVENTIONS.md`](plugin/CONVENTIONS.md) for the full contract.
 3. Prefer verb-noun names that read alone (`commit-changes`, not `commit`) — avoids collisions with built-in Claude Code skills.
 4. Verify with `claude plugin validate plugin`.
 5. **Run the audit** — `node plugin/skills/audit-conventions/scripts/audit.mjs` (exit 0) — to confirm any new `required: false` expectations stayed optional and didn't widen the aggregated contract (see [`wiki/maintainer/testing-the-audit.md`](wiki/maintainer/testing-the-audit.md)). Read [`wiki/maintainer/audit-author-time-findings.md`](wiki/maintainer/audit-author-time-findings.md) before trusting the exit code.
+   Update the pinned component counts in `plugin/skills/audit-conventions/scripts/test/component-walk.test.mjs`: the expected number of skill and agent files, and `agreementCount`. A `metadata.pillar` declaration also changes the expected set in `pillars.test.mjs`. The full `commands.validate` run is the only check that reports a stale count, and it takes minutes: in #1197 the two counts failed only there.
 6. **`plugin/CHANGELOG.md`** — add an `[Unreleased]` entry. A new invocable skill is consumer-visible surface, so it needs a version bump and a changelog note.
 7. **`README.md`** — add a one-line row to the Skills table. The audit reports a missing row as a `readme-inventory` warning.
 8. Smoke-test by updating the local install (`claude plugin update gvt-dev@gvt-plugins`) and checking `claude plugin details gvt-dev`.
@@ -164,6 +165,7 @@ See [`CONVENTIONS.md`](plugin/CONVENTIONS.md) for the full contract.
 2. Agent frontmatter supports `name`, `description`, `model`, `effort`, `maxTurns`, `tools`, `disallowedTools`, plus custom `metadata`. **`hooks`, `permissionMode` and `mcpServers` are ignored for plugin agents**. Claude Code warns "which is ignored for plugin agents. Use .claude/agents/ for this level of control." So a per-agent hook must live in `plugin/hooks/hooks.json` and scope itself by the payload's `agent_id`/`agent_type`, whose value for a plugin agent is `gvt-dev:<name>` (see ADR-0061). `tools`/`disallowedTools` take whole tool names only, not `Bash(<pattern>)` rules.
 3. Skills dispatching the agent use `subagent_type: "gvt-dev:<name>"` — plugin agents are namespaced.
 4. If the agent writes technical text, add a `## Writing style` section. Copy the paragraph from the "The short form" section of `plugin/docs/writing-style.md` without change. Then add the file to the `writing-style` entry's file list in `test/shared-blocks.test.mjs`.
+5. Update the pinned component counts in `plugin/skills/audit-conventions/scripts/test/component-walk.test.mjs`: the expected number of skill and agent files, and `agreementCount`. A `metadata.pillar` declaration also changes the expected set in `pillars.test.mjs`. The full `commands.validate` run is the only check that reports a stale count, and it takes minutes: in #1197 the two counts failed only there.
 
 ## Renaming a skill or agent
 
