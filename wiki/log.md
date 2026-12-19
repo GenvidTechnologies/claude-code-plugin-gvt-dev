@@ -15,6 +15,15 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-19
+
+* **Creation**: `maintainer/release-metrics.md` documents the six metrics of
+  #1196: how `plugin-metrics.mjs` computes metrics 1 to 5 from a tag, how
+  `run-retro` records metric 6, and where the history of each is kept.
+* **Update**: `maintainer/release-cycle-rules.md` adds a rule that puts every
+  CHANGELOG entry under a kind heading, and says how a guard or a workaround
+  is filed. Not an ingest; no `raw/` source drove either change.
+
 ## 2026-12-05
 
 * **Update**: `process/issue-triage.md` adds a recipe, "Set road block
