@@ -69,7 +69,7 @@ The optional `pipelineReview` block of `.gvt-agent.json`:
 - `releaseDoc`, `metricsCommand`, `refactorAuditCommand`: as in the tables above. The two commands run through the shell in the repository root.
 - `fileIssue`: the command that files one issue. It must contain `{title}` and `{bodyFile}`. The review puts the title in double quotes and removes any double quote, backtick, `$` or backslash from it. Without `fileIssue`, a `bugTracker` block of kind `github` files with `gh issue create`.
 
-`review-pipeline.mjs check-config` validates the block, and `run` refuses an invalid block. An unknown key, area, check or threshold is an error.
+`review-pipeline.mjs check-config` validates the block, and `run` refuses an invalid block. An unknown key, area, check or threshold is an error. `audit-conventions` runs the same validator and reports each problem of the block as an error, so an invalid block fails the audit.
 
 ## Cadence
 
