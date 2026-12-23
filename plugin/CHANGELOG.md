@@ -7,6 +7,17 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`plan-task` keeps two rarely used branches in sub-docs and states each repeated rule once (#1108).** `plan-task/SKILL.md` goes from 22,826 to 20,578 words (`wc -w`).
+  - `issue-less-acceptance.md` holds the acceptance-file procedure of an issue-less run. Phase 4 step 4 sends a run there when no issue resolves.
+  - `pathspec-errors.md` holds the diagnostics for a `pathspec ... did not match` error and for `git rm --cached`. The body keeps the rule of each case.
+  - The full-proposal shortcut cites the Phase 1 artifact, measured-claim and mechanism gates instead of restating them. Two rules that only the shortcut stated now apply on every path: correct a wrong artifact in the same PR, and say which way a corrected figure cuts.
+  - Phase 4 step 1 is the only place that classifies an existing `plan.md` as shipped, spent or pending. The continuation shortcut cites it.
+  - `gvt-dev:code-reviewer` states once that its criteria count excludes the checklist rows of its own instructions.
+
+  Behavioral skill/agent change → version bump at release.
+
 ## [6.6.0] - 2026-12-19
 
 ### Added
