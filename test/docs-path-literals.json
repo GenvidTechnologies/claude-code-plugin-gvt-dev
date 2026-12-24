@@ -126,7 +126,7 @@
     "note": "Names where another repository (a submodule, vendored dependency or sibling repo) keeps its contribution rules; it is not the consumer's own decision folder."
   },
   {
-    "file": "plugin/skills/plan-task/SKILL.md",
+    "file": "plugin/skills/plan-task/issue-less-acceptance.md",
     "anchor": "the declared path `docs/acceptance/`, resolved as",
     "token": "docs/acceptance/",
     "kind": "resolved-earlier",

@@ -58,7 +58,7 @@ claude-code-plugin-gvt-dev/
 │   ├── process/issue-triage.md       # Dogfood consuming-repo triage conventions (resolved via paths)
 │   └── maintainer/plugin-authoring.md  # Maintainer authoring notes (internal, not shipped)
 ├── examples/                         # Worked, filled-in example consuming-repo files (Bunny game) for reference
-├── test/                             # Repo-level tests (shared-block drift test, no-docs-tree guard, docs/ expectation allowlist, docs/ path prose drift test, release-steps citation test, plugin link test)
+├── test/                             # Repo-level tests (shared-block drift test, no-docs-tree guard, docs/ expectation allowlist, docs/ path prose drift test, release-steps citation test, plugin link test, parallel validate runner test)
 ├── audit-conventions-evals/          # Skill eval harness (developer tooling)
 ├── create-adr-evals/                 # Skill eval harness for create-adr (developer tooling)
 └── validator-evals/                  # Eval harness for the validator agent's chain reporting (developer tooling)
@@ -225,6 +225,8 @@ The plugin has no top-level test runner script. `plugin/package.json` exists, bu
 ```bash
 node --test plugin/skills/audit-conventions/scripts/test/*.test.mjs
 ```
+
+To run every step of `commands.validate` at the same time, use `node .github/scripts/validate-parallel.mjs` under Bash. It reads the steps from `.gvt-agent.json` and reports every failed step; see [`wiki/maintainer/running-the-audit-on-windows.md`](wiki/maintainer/running-the-audit-on-windows.md).
 
 A new worktree or clone has no `plugin/node_modules`. Run `npm ci --prefix plugin --ignore-scripts` before any `node --test` command that you run outside `commands.validate`. Without it, the test files that load the audit fail, and the failures look like regressions: in a new gvt-fleet worktree on 2026-11-14 (#619), the audit-conventions run reported 80 failures in 501 tests. A file that fails to load counts as one test. After the install, the same run reported 682 tests, and its only failures were in the change under test.
 

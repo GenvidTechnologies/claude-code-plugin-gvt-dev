@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-24
+
+* **Update**: `maintainer/plugin-authoring.md` adds two rules on moving a skill
+  section: compare restated passages in both directions, and read the moved
+  text alone. `maintainer/running-the-audit-on-windows.md` says when to use
+  `.github/scripts/validate-parallel.mjs`. Both came from the retro of #1108.
+  Not an ingest; no `raw/` source drove either change.
+
 ## 2026-12-19
 
 * **Creation**: `maintainer/release-metrics.md` documents the six metrics of
