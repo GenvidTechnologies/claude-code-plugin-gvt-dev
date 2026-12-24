@@ -211,6 +211,16 @@ beside its `SKILL.md`, as `plan-task/approval-and-audit.md` and
   sentence that has no other home is an instruction: keep it, shortened if
   you like. In #1109 the review found four such sentences in passages the issue
   called restated.
+- **Compare the copies in both directions.** Before you cut a restated passage,
+  look for a rule that only the copy states. Move that rule to the place that
+  stays. When the rule then applies on more paths than before, say so in the
+  CHANGELOG entry. In #1108 three rules of `plan-task` existed in only one of the
+  two copies.
+- **Read the moved text alone.** Open the new file and read it as a run that
+  arrives through the routing sentence. Rewrite a word that now refers to
+  nothing: an ordinal ("a third cause"), "above", "below", or a bare step number.
+  No test finds these. In #1108 the code review found one after every test
+  passed.
 
 ## Example
 
