@@ -18,6 +18,12 @@ and follows [semantic versioning](https://semver.org/).
 
   Behavioral skill/agent change → version bump at release.
 
+### Added
+
+- **A maintainer script, `.github/scripts/validate-parallel.mjs`, runs the steps of `commands.validate` in parallel (#1108).** It reads the steps from `.gvt-agent.json`, runs `npm ci` first, and reports every failed step instead of stopping at the first. It runs the two slowest audit test files as three processes each. `commands.validate` itself gains only the script's own test. No consumer-facing behavior change → no version bump.
+
+- **The maintainer page `wiki/maintainer/plugin-authoring.md` gains two rules on moving a skill section into a reference file (#1108).** Compare restated passages in both directions before you cut one, and read the moved text alone. No consumer-facing behavior change → no version bump.
+
 ## [6.6.0] - 2026-12-19
 
 ### Added
