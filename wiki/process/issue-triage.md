@@ -235,6 +235,13 @@ by one sentence that says how the two relate. Never write `Blocked by` for it,
 because the reference check reads that line as a blocker. Do not write
 `Related: #<id>`: the reference check does not read that form (#941).
 
+When the issue's own body already names the related issue in a form that the
+reference check does not read, such as `Related: #<id>`, correct that line to
+`Relates to #<id>` in its own paragraph, as part of the approved body rewrite.
+Do not post the comment too: it repeats the line. Observed in the triage of
+#1214 (2026-12-30): `extract` on the draft printed one `relates-to` reference
+to #534.
+
 An issue can need a name that another open issue proposes, such as an
 `[artifact]` outcome, a label or a config key. When the issue can ship
 without the name, link the two with `Relates to`, not `Blocked by`, and
@@ -364,6 +371,14 @@ issue belongs to the plugin that ships the component it changes.
   GenvidTechnologies/claude-code-plugin-gvt-wiki#85, filed earlier that day,
   proposes a read-only allow-list for the gvt-wiki guard. #1115's body was
   corrected after filing, to share only the parser.
+- **A leaf library (`@genvidtech/audit-core`):** when the fix may belong in
+  the leaf, keep the issue here and write its acceptance rows so that they hold
+  wherever the fix lands. Say in the body that the leaf route needs an issue in
+  the leaf's own repository first (see
+  [Leaf-Dependency Posture](../maintainer/leaf-dependency-posture.md)). Add a
+  `Blocked by` line only when that issue exists. Observed in the triage of
+  #1214 (2026-12-30): the repeated lookups come from a loop in this repository,
+  and the function that keeps no result is in the leaf.
 
 A title match is not enough to decide. The first pass (#443, 2026-11-12) moved
 35 of the 42 open issues with a wiki or OKF title and kept 6. It split one
