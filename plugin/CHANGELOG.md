@@ -7,6 +7,14 @@ and follows [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [6.7.0] - 2026-12-31
+
+### Added
+
+- **A maintainer script, `.github/scripts/validate-parallel.mjs`, runs the steps of `commands.validate` in parallel (#1108).** It reads the steps from `.gvt-agent.json`, runs `npm ci` first, and reports every failed step instead of stopping at the first. It runs the two slowest audit test files as three processes each. `commands.validate` itself gains only the script's own test. No consumer-facing behavior change → no version bump.
+
+- **The maintainer page `wiki/maintainer/plugin-authoring.md` gains two rules on moving a skill section into a reference file (#1108).** Compare restated passages in both directions before you cut one, and read the moved text alone. No consumer-facing behavior change → no version bump.
+
 ### Changed
 
 - **`plan-task` keeps two rarely used branches in sub-docs and states each repeated rule once (#1108).** `plan-task/SKILL.md` goes from 22,826 to 20,578 words (`wc -w`).
@@ -17,12 +25,6 @@ and follows [semantic versioning](https://semver.org/).
   - `gvt-dev:code-reviewer` states once that its criteria count excludes the checklist rows of its own instructions.
 
   Behavioral skill/agent change → version bump at release.
-
-### Added
-
-- **A maintainer script, `.github/scripts/validate-parallel.mjs`, runs the steps of `commands.validate` in parallel (#1108).** It reads the steps from `.gvt-agent.json`, runs `npm ci` first, and reports every failed step instead of stopping at the first. It runs the two slowest audit test files as three processes each. `commands.validate` itself gains only the script's own test. No consumer-facing behavior change → no version bump.
-
-- **The maintainer page `wiki/maintainer/plugin-authoring.md` gains two rules on moving a skill section into a reference file (#1108).** Compare restated passages in both directions before you cut one, and read the moved text alone. No consumer-facing behavior change → no version bump.
 
 ## [6.6.0] - 2026-12-19
 
