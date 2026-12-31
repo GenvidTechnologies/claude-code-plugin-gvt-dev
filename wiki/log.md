@@ -15,6 +15,14 @@ before. If a past entry itself needs correcting, add a new entry that says
 so; never edit or remove the old one in place. See `wiki/schema.md` for
 the full maintenance schema.
 
+## 2026-12-31
+
+* **Update**: `maintainer/release-cycle-rules.md` says that a release which
+  only changes the behaviour of existing skills or agents takes a minor bump,
+  and that the release checks the order of the CHANGELOG kind headings. Both
+  came from the retro of the 6.7.0 release. Not an ingest; no `raw/` source
+  drove either change.
+
 ## 2026-12-24
 
 * **Update**: `maintainer/plugin-authoring.md` adds two rules on moving a skill
